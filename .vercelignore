@@ -1,0 +1,11 @@
+# Only the app (marakez-market-scan.html, css/, js/, vercel.json) is deployed.
+# The original copy still has all market data embedded and no sign-in: never deploy it.
+marakez-market-scan.original.html
+claude-code-palybook final.html
+supabase/
+.claude/
+README-supabase.md
+*.md
+.env*
+.vercel/
+.gitignore

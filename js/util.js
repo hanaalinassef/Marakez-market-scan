@@ -1,0 +1,14 @@
+export const $ = (s, el = document) => el.querySelector(s);
+export const h = (tag, attrs = {}, html = '') => { const e = document.createElement(tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (html) e.innerHTML = html; return e; };
+export const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+export const sum = (a, f) => a.reduce((s, x) => s + (f ? f(x) : x), 0);
+export const avg = (a, f) => a.length ? sum(a, f) / a.length : NaN;
+export const median = a => { if (!a.length) return NaN; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+export const fmtInt = v => isFinite(v) ? Math.round(v).toLocaleString('en-US') : '–';
+export const fmtMoney = v => !isFinite(v) ? '–' : v >= 1e9 ? 'EGP ' + (v / 1e9).toFixed(1) + 'B' : v >= 1e6 ? 'EGP ' + (v / 1e6).toFixed(1) + 'M' : 'EGP ' + fmtInt(v);
+export const fmtK = v => isFinite(v) ? Math.round(v / 1000) + 'k' : '–';
+export const fmtM = v => isFinite(v) ? (v / 1e6).toFixed(1) + 'M' : '–';
+export const pct = (v, d = 1) => isFinite(v) ? (v * 100).toFixed(d) + '%' : '–';
+export const COMMERCIAL = /administrative|retail|medical|office|clinic|store|f&b|bank|pharmacy|commercial/i;
+export const SINGLE = /villa|townhouse|twinhouse|family house/i;
+export const PALETTE = ['#001E61', '#D9620C', '#4A6AAE', '#5B6478', '#8FA3CF', '#9E4A0B', '#2B4A8C', '#B5BCCB', '#0B6E8A', '#C6D0E6', '#3D3D3D', '#7A8FB8'];

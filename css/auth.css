@@ -1,0 +1,33 @@
+/* Sign-in gate: built from the dashboard's own tokens and components (.card, .inp, .btn, .summary, .lnk) */
+.ag{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--panel)}
+.ag-box{width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px;padding:26px 28px;box-shadow:0 10px 40px rgba(0,30,97,.12)}
+.ag-brand{letter-spacing:.08em;font-size:15px;font-weight:700;color:var(--nav);margin-bottom:4px}
+.ag-brand span{font-weight:400;opacity:.85}
+.ag-box .sub{margin:0}
+.ag-f{display:flex;flex-direction:column;gap:4px}
+.ag-f .inp{width:100%;padding:8px 10px;font-size:13px}
+.ag-msg{margin:0;padding:8px 12px}
+.ag-links{font-size:12px;color:var(--mute)}
+
+/* Header: signed-in email + Sign out, styled like the market switch */
+.who{display:flex;align-items:center;gap:8px;font-size:12px;color:#cdd6ee;min-width:0}
+.who>span{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who button{border:1px solid #3a5aa8;border-radius:8px;background:transparent;color:#cdd6ee;font:inherit;font-weight:700;padding:5px 12px;cursor:pointer;white-space:nowrap}
+.who button:hover{background:#D9620C;border-color:#D9620C;color:#fff}
+.who button:disabled{opacity:.6;cursor:default}
+@media (max-width:900px){.who>span{display:none}}
+
+/* Activity bell */
+.bellw{position:relative}
+.bell{position:relative;display:inline-flex;align-items:center;justify-content:center;width:32px;height:28px;border:1px solid #3a5aa8;border-radius:8px;background:transparent;color:#cdd6ee;cursor:pointer;padding:0}
+.bell:hover{border-color:#D9620C;color:#fff}
+.bell b{position:absolute;top:-7px;right:-8px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#D9620C;color:#fff;font-size:10px;line-height:17px;text-align:center}
+.bellp{position:fixed;z-index:60;max-height:70vh;overflow:auto;background:var(--bg,#fff);color:var(--ink,#001e61);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 40px rgba(0,30,97,.18);text-align:left}
+.bellh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:inherit}
+.bellp ul{list-style:none;margin:0;padding:0}
+.bellp li{display:flex;gap:10px;padding:9px 14px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px;line-height:1.35}
+.bellp li:hover{background:var(--pon)}
+.bellp li.new{background:#fdf1e8}
+.bellp li .ic{flex:none;width:18px;text-align:center}
+.bellp li .t{display:block}
+.bell svg{width:16px!important;height:16px!important;flex:none;display:block}
