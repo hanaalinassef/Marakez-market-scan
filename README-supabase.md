@@ -3,7 +3,7 @@
 Live at **https://marakez-market-scan.vercel.app** (Vercel project `marakez-market-scan`).
 A static site: `marakez-market-scan.html` + `css/` + `js/`. No build step. The market data lives in the private Supabase Storage bucket `market-data` (members read, admins upload), not in the page.
 
-Redeploy after changes, from this folder: `npx vercel deploy --prod` (`vercel.json` serves the dashboard at `/`; `.vercelignore` keeps the original copy, setup files and tokens out).
+Deploy by pushing to `main` on GitHub (Vercel builds every push). Don't deploy with `npx vercel deploy --prod` from a local folder: the next push would replace it. Pull before editing (`vercel.json` serves the dashboard at `/`; `.vercelignore` keeps the original copy, setup files and tokens out).
 ES modules don't run from `file://`, so open it through a web server, e.g. `python -m http.server`.
 
 ## Files
@@ -18,6 +18,7 @@ ES modules don't run from `file://`, so open it through a web server, e.g. `pyth
 | `js/util.js`, `state.js`, `components.js` | Helpers, app state + data loading, shared UI/chart builders |
 | `js/overview.js`, `pricing.js`, `benchmark.js`, `raw.js`, `projects.js`, `trends.js` | One module per tab |
 | `js/main.js` | Tab routing and boot |
+| `pricing-template.html` | The Pricing dashboard itself (charts, filters, exports). The Pricing tab joins it with the data line (`const D=…`) of the stored page, so editing this file and deploying updates every district and snapshot at once; uploads build new pages on it too. If it can't be loaded, the stored page is shown as is |
 | `supabase/migrations/…_marakez_init.sql` | Tables, RLS, triggers, admin rule, Realtime |
 | `marakez-market-scan.original.html` | Untouched copy of the page before this change; still contains all data and has no sign-in: never deploy or share it |
 | `supabase/migrations/…_market_data_bucket.sql` | Private storage bucket and its policies |

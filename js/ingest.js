@@ -245,7 +245,10 @@ export async function ingest({ rows, head, file, cat, date, usdRate, progress = 
     const tplFile = (pages0.pages[0] || {}).file;
     if (!tplFile) pricingNote = ' Pricing pages were not rebuilt (no template page in the bank).';
     else {
-      const template = await readText(tplFile), tplD = JSON.parse(template.split('\n').find(l => l.startsWith('const D=')).slice(8).replace(/;\s*$/, ''));
+      const stored = await readText(tplFile), tplD = JSON.parse(stored.split('\n').find(l => l.startsWith('const D=')).slice(8).replace(/;\s*$/, ''));
+      // new pages are built on the repo's pricing-template.html (the stored page only lends its settings)
+      let template = stored;
+      try { const r = await fetch('pricing-template.html', { cache: 'no-cache' }); if (r.ok) { const t = await r.text(); if (/^const D=/m.test(t)) template = t; } } catch (e) {}
       const markets = [...new Set(units.map(u => u.category))];
       const made = [];
       for (const m of markets) {

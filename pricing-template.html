@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Market Scan</title>
+<style>
+:root{--bg:#fff;--panel:#f6f7fa;--ink:#14213d;--mute:#6b7488;--line:#dfe3ec;--nav:#001E61;--org:#D9620C;--gov:#2E7D5B;--band:rgba(0,30,97,.045);--pt:#000;--pon:#dce5f8;--hdr:#e8ecf5}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1424;--panel:#161d33;--ink:#e8ecf6;--mute:#93a0bd;--line:#2a3452;--nav:#7da2ff;--org:#ff9a4d;--gov:#5fc79a;--band:rgba(125,162,255,.07);--pt:#f2f4fa;--pon:#2a3a66;--hdr:#222c4a}}
+:root[data-theme=dark]{--bg:#0e1424;--panel:#161d33;--ink:#e8ecf6;--mute:#93a0bd;--line:#2a3452;--nav:#7da2ff;--org:#ff9a4d;--gov:#5fc79a;--band:rgba(125,162,255,.07);--pt:#f2f4fa;--pon:#2a3a66;--hdr:#222c4a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"DINOT","D-DIN","DIN Alternate",Bahnschrift,Barlow,Arial,sans-serif;font-size:14px}
+#app{display:flex;min-height:100vh}
+#side{width:300px;flex:none;background:var(--panel);border-right:1px solid var(--line);height:100vh;overflow:auto;position:sticky;top:0;padding:12px;font-family:"IBM Plex Sans",Arial,sans-serif;font-size:13px}
+#app.hide #side{display:none}
+#main{flex:1;min-width:0;padding:14px 18px}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+h1{font-size:20px;margin:0;color:var(--pt);flex:1;text-transform:uppercase;letter-spacing:.04em}
+button,select,input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 9px}
+button{cursor:pointer}button.on{background:var(--nav);color:#fff;border-color:var(--nav)}
+.kpis{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.kpis .kpi{flex:0 0 auto;min-width:110px}
+.kpi{background:var(--panel);border-radius:8px;padding:8px 10px}.kpi b{display:block;font-size:19px;color:var(--pt)}.kpi span{color:var(--mute);font-size:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.chip{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:2px 9px;font-size:12px;cursor:pointer}.chip:after{content:" ×";color:var(--mute)}
+.tb{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;background:var(--panel);margin-bottom:10px;overflow:hidden}.tb>div{padding:8px 14px;border-left:1px solid var(--line)}.tb>div:first-child{border-left:0}.tb b{display:block;font-size:16px;color:var(--pt)}.tb span{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.card{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:14px}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.top h1{flex:0 1 auto}
+.vsw{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg);order:2}.vsw button{border:0;background:none;color:var(--ink);font:inherit;font-weight:700;font-size:12.5px;padding:5px 12px;cursor:pointer;white-space:nowrap}.vsw button+button{border-left:1px solid var(--line)}.vsw button.on{background:var(--nav);color:#fff}
+#tg{order:-1}.top .mtg{flex:none;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--nav);border-radius:8px;background:var(--bg);color:var(--nav);font-size:18px;line-height:1;cursor:pointer;padding:0}.top .mtg:hover{background:var(--nav);color:#fff}#vsw{margin-left:auto}@media print{.vsw{display:none}}
+.card.hid{display:none!important}
+.chmw{position:relative;margin-left:auto;order:2}.chmw+#vsw{margin-left:0}
+select.cps{border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--nav);font:inherit;font-size:12px;font-weight:700;padding:4px 8px;cursor:pointer;margin-left:4px}
+#chm{border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:12.5px;padding:5px 12px;cursor:pointer;white-space:nowrap}#chm b{color:var(--nav)}
+#chmPop{display:none;position:absolute;right:0;top:calc(100% + 4px);z-index:60;min-width:200px;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 26px rgba(0,0,0,.16);padding:8px}
+.chmw.open #chmPop{display:block}#chmPop label{display:flex;gap:8px;align-items:center;padding:4px 6px;border-radius:4px;cursor:pointer;font-size:12.5px;font-weight:700}#chmPop label:hover{background:var(--panel)}#chmPop input{accent-color:var(--nav)}
+#chmPop .chl{border-top:1px solid var(--line);margin-top:4px;padding:6px 6px 0}#chmPop .chl a{color:var(--nav);font-weight:700;cursor:pointer;font-size:12px}
+@media print{.chmw{display:none}}
+.uth{display:flex;align-items:baseline;gap:12px;margin:26px 0 10px;padding:8px 12px;border-left:5px solid var(--nav);background:var(--panel);border-radius:6px}.uth h2{margin:0;font-size:17px;color:var(--pt);text-transform:uppercase;letter-spacing:.05em}.uth span{color:var(--mute);font-size:12px}
+.utg td.v{font-weight:700}.utg td.e{color:var(--mute)}.utg th.tg{text-align:center;border-bottom:2px solid var(--nav);color:var(--pt)}.utg td.np{color:var(--org)}.utg td.pl{color:var(--ink);font-size:11.5px;white-space:nowrap}.utg td.nm{color:var(--nav)}
+body.ut #c1,body.ut #c2,body.ut #cp,body.ut #c3,body.ut #c4{display:none}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.ctl h2{margin:0;font-size:15px;flex:1;color:var(--pt);text-transform:uppercase;letter-spacing:.04em}
+.sc{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}th{color:var(--mute);font-weight:600;position:sticky;top:0;background:var(--bg)}
+.leg{display:flex;gap:14px;font-size:12px;color:var(--mute)}.leg i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+.fg{border-bottom:1px solid var(--line);padding:6px 0}.fg>summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between}
+.fg>summary small{color:var(--nav);font-weight:400}
+.fo{max-height:170px;overflow:auto;margin-top:4px}.fo label{display:flex;gap:6px;padding:1px 0;align-items:center}.fo label span.n{margin-left:auto;color:var(--mute)}
+.fb{display:flex;gap:6px;margin:4px 0}.fb input[type=search]{flex:1;min-width:0;padding:2px 6px}.fb button{padding:2px 7px;font-size:12px}
+.more>summary{font-weight:700;cursor:pointer;padding:8px 0;color:var(--nav)}
+#gxbar{display:none;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;margin-bottom:10px;border:1px solid var(--nav);border-radius:8px;background:var(--panel)}#gxbar .hint{color:var(--mute);font-size:12.5px;flex:1 1 260px}.gxi{display:inline-flex;gap:4px;align-items:center}.gxi small{color:var(--mute)}
+#side .sg{padding:4px 0 6px}#side .sl{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin-bottom:4px}#side .sb{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}#side button{font-size:12.5px;padding:4px 8px}#side .sr{display:flex;gap:6px;align-items:center;margin-bottom:5px}#side .sr>span{width:84px;flex:none}#side .sr select{flex:1;min-width:0;font-size:12.5px;padding:3px 4px}#side .srt{margin-bottom:7px}#side .srt>span{display:block;margin-bottom:2px}#side .srt .row{display:flex;gap:6px}#side .srt select{flex:1;min-width:0;font-size:12.5px;padding:3px 4px}#side .stg{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:6px}
+.leg{margin-top:8px}.leg .ov{color:var(--ink)}
+#side .gnote{font-size:12px;color:var(--org);margin:-2px 0 6px}
+#side .sb{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+#side .sb>button,#side .sb>select,#side .srt select,#side .fld{width:100%;min-width:0;height:30px;box-sizing:border-box;font-size:12px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1}
+#side .srt .row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#side .fld{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:text}
+#side .fld span{flex:none;color:var(--mute)}#side .fld input{border:0;background:transparent;width:100%;min-width:0;padding:0;font-size:12px;text-align:right;outline:0}
+#side{padding:0!important;background:var(--bg)!important}#side .sw{padding:12px;border-bottom:1px solid var(--line);background:var(--panel)}
+.fpn .fh{display:flex;align-items:baseline;gap:10px;padding:14px 16px 12px;border-bottom:1px solid var(--line)}.fpn .fh b{font-size:15px;font-weight:600}.fpn .cnt{margin-left:auto;color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}
+.lk{background:none!important;border:0!important;padding:2px 0!important;color:var(--nav);cursor:pointer;font-size:12.5px!important;font-weight:500;width:auto!important;height:auto!important}.lk:hover{text-decoration:underline}
+.fx{border-bottom:1px solid var(--line)}.fx>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:11px 16px;font-weight:500;font-size:13px}.fx>summary::-webkit-details-marker{display:none}
+.fx>summary::before{content:"";width:6px;height:6px;border-right:1.5px solid var(--mute);border-bottom:1.5px solid var(--mute);transform:rotate(-45deg);transition:transform .15s;flex:none;margin-right:2px}.fx[open]>summary::before{transform:rotate(45deg)}
+.fx .lab{flex:1;min-width:0}.fx .val{color:var(--mute);font-weight:400;font-size:12px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fx .val.on{color:var(--nav);font-weight:600}
+.fxb{padding:0 16px 12px;display:grid;gap:8px}.fxb input[type=search]{width:100%;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:6px 9px;font-size:13px}
+.fxa{display:flex;gap:14px}.fx .fo{max-height:188px;overflow-y:auto;display:grid;gap:1px;margin:0 -6px;padding:0 6px}.fx .fo label{display:flex;align-items:center;gap:8px;padding:4px;border-radius:5px;cursor:pointer;font-size:13px}.fx .fo label:hover{background:var(--panel)}
+.fx .fo input{margin:0;accent-color:var(--nav);flex:none;padding:0}.fx .fo .t{flex:1;min-width:0;overflow-wrap:anywhere}.fx .fo .n{color:var(--mute);font-size:11.5px;font-variant-numeric:tabular-nums;margin-left:0}
+.fx.more>summary{background:var(--panel)}.fx.more .val{color:var(--mute)}.fxm{border-top:1px solid var(--line)}.fxm .fx:last-child{border-bottom:0}
+@media print{@page{size:A4 landscape;margin:9mm}#app,#tip,#ov,#fl{display:none!important}#pp{display:block!important}body{background:#fff}}
+#pp{display:none;padding:0;color:var(--ink);background:var(--bg)}#pp h1{font-size:20px;margin:0 0 4px}#pp .psub{color:var(--mute);font-size:12px;margin-bottom:10px}#pp .pf{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:12px}#pp .pf div{margin:2px 0}#pp .pf b{color:var(--nav)}
+#pp .putg table{font-size:8.5px}#pp .putg td,#pp .putg th{padding:2px 4px}#pp .pcard{break-before:page}#pp .pcard:first-of-type,#pp .pcard.pfirst+.pcard{break-before:auto}#pp .pcard h2{font-size:15px;text-transform:uppercase;letter-spacing:.04em;color:var(--pt);margin:0 0 6px}#pp .pc{display:flex;width:100%;break-inside:avoid;margin-bottom:6px}#pp .pc svg{height:auto;flex:none}
+/* left bar fonts: DINOT regular for text, DINOT Bold for titles */
+#side,#side button,#side input,#side select,#side label{font-family:"DINOT","Dinot","D-DIN","DIN Alternate",Bahnschrift,Barlow,Arial,sans-serif!important;font-weight:400}
+#side .stg>summary,#side .sl,.fpn .fh b,.fx .lab,.fx.more .lab{font-family:"DINOT-Bold","Dinot-Bold","DINOT","D-DIN","DIN Alternate",Bahnschrift,Barlow,Arial,sans-serif!important;font-weight:700!important}
+#side .fx .val.on{font-weight:400}#side .lk{font-weight:400}
+#side .stg>summary{font-size:14px}#side .stg .more{border-bottom:0}#side .stg>.fg:last-of-type{border-bottom:0}
+/* left panel: one size, black text, regular weight (bold only on the two panel titles) */
+#side,#side *{font-size:11px!important;font-weight:400!important;color:var(--pt)!important}
+#side .stg>summary{font-weight:700!important;text-transform:uppercase;letter-spacing:.07em}
+#side button.on{background:var(--pon)!important;border-color:var(--nav)!important}
+#side ::placeholder{color:var(--pt)!important;opacity:.5}
+#side .stg{padding:0;overflow:hidden}
+.fpn .fh{background:var(--hdr);border-top:1px solid var(--line);padding:9px 10px!important;gap:10px}.fpn .fh b{font-size:14px!important;text-transform:uppercase;letter-spacing:.07em}
+.fx .lab{font-size:11px!important;text-transform:uppercase;letter-spacing:.05em}.kpi small{font-size:11px;font-weight:400}
+#side{background:var(--panel)!important}.fpn{margin:12px;background:var(--bg);border:1px solid var(--line);border-radius:8px;overflow:hidden}#side .sw{border-bottom:0!important;padding-bottom:0!important}
+.fpn .fh{border-top:0!important;border-bottom:1px solid var(--line);margin:0;padding:9px 10px!important;background:var(--hdr)}.fpn .fh .cnt,.fpn .fh .lk{text-transform:none;letter-spacing:0}
+.fpn>.fx:last-child{border-bottom:0}
+.sc.yp{position:relative}.yrov{position:absolute;left:0;opacity:0;cursor:pointer;padding:0!important;border:0!important}
+.phs{position:absolute;height:20px;font:inherit;font-size:10.5px;font-weight:700;color:var(--nav);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:0 6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+#phpop{display:none;position:fixed;z-index:50;width:240px;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 26px rgba(0,0,0,.18);padding:8px;font-size:12px}#phpop .phh{font-weight:700;color:var(--pt);margin-bottom:4px}#phpop .phl{display:flex;gap:12px;margin-bottom:4px}#phpop .phl a{color:var(--nav);font-weight:700;cursor:pointer}#phpop .pho{max-height:240px;overflow:auto}#phpop label{display:flex;gap:7px;align-items:center;padding:3px 2px;cursor:pointer;border-radius:4px}#phpop label:hover{background:var(--panel)}#phpop label em{margin-left:auto;color:var(--mute);font-style:normal}.phs.on{border-color:var(--org);color:var(--org);background:color-mix(in srgb,var(--org) 8%,var(--bg))}@media print{.phs{display:none}}.yrvis{font-size:12px;padding:3px 6px}.yrnote{font-size:12px;color:var(--mute)}
+#side .fpn .fh b,#side .fx .lab{font-weight:700!important;font-size:11px!important}
+#side .fx .lab{text-transform:none!important;letter-spacing:.02em!important}
+#side .stg>summary{display:flex;justify-content:space-between;align-items:center;width:100%;box-sizing:border-box;padding:9px 10px;background:var(--hdr);border-bottom:1px solid var(--line);margin:0}
+#side .stg:not([open])>summary{border-bottom:0}
+#side .stg>*:not(summary){margin-left:10px;margin-right:10px}
+#side .stg>*:last-child{margin-bottom:8px}
+#side .stg>.sg{border-bottom:1px solid var(--line);padding:8px 0 4px}#side .stg>.sg:last-child{border-bottom:0}
+#side .stg>.sg:first-of-type{margin-top:0}
+#tip{position:fixed;z-index:20;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.22);padding:10px 12px;font-size:12.5px;min-width:230px;max-width:290px;display:none}
+#tip h3{margin:0 0 2px;font-size:14px;color:var(--nav)}#tip .sub{color:var(--mute);margin-bottom:6px}
+#tip dl{display:grid;grid-template-columns:1fr auto;gap:2px 12px;margin:0 0 8px}#tip dt{color:var(--mute)}#tip dd{margin:0;text-align:right;font-weight:600}
+#tip button{width:100%;background:var(--nav);color:#fff;border-color:var(--nav)}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:30;display:none}
+#dr{position:fixed;top:0;right:0;bottom:0;width:min(1100px,96vw);background:var(--bg);z-index:31;display:none;flex-direction:column;box-shadow:-8px 0 30px rgba(0,0,0,.25)}
+#dr header{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:flex-start}#dr header div{flex:1}#dr h2{margin:0;font-size:17px;color:var(--nav)}#dr .sub{color:var(--mute);font-size:12.5px;margin-top:2px}
+#dr .tb{flex:1;overflow:auto}#dr th{cursor:pointer;user-select:none}#dr th.s:after{content:" ▾"}#dr th.s.a:after{content:" ▴"}
+#dr td.l,#dr th.l{text-align:left}
+#gm{position:fixed;z-index:41;left:50%;top:6vh;transform:translateX(-50%);width:min(640px,94vw);max-height:88vh;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.3);display:none;flex-direction:column}
+#gm header{padding:12px 16px;border-bottom:1px solid var(--line)}#gm h2{margin:0;font-size:17px;color:var(--nav)}#gm .sub{color:var(--mute);font-size:12.5px;margin-top:2px}
+#gm .bar{display:flex;gap:6px;flex-wrap:wrap;padding:10px 16px;align-items:center;border-bottom:1px solid var(--line)}#gm .bar input{flex:1;min-width:140px}
+#gm .lst{overflow:auto;flex:1;padding:4px 16px}.gr{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}.gr span.nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gr small{color:var(--mute)}
+.cc{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);white-space:nowrap}.cc input{width:52px;height:26px;box-sizing:border-box;font:inherit;padding:0 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}.seg1{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg)}.seg1 button{border:0;border-radius:0;background:none;padding:4px 10px;font-size:12px;cursor:pointer;color:var(--ink);white-space:nowrap}.seg1 button+button{border-left:1px solid var(--line)}.seg1 button.on{background:var(--nav);color:#fff}
+.seg{display:flex}.seg button{border-radius:0;padding:3px 10px;font-size:12px}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0}.seg button.p.on{background:var(--nav)}.seg button.s.on{background:var(--org);border-color:var(--org)}.seg button.g.on{background:var(--gov);border-color:var(--gov)}.seg button.n.on{background:var(--mute);border-color:var(--mute)}
+#gm footer{padding:10px 16px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center}#gm footer .st{flex:1;font-size:12.5px;color:var(--mute)}
+@media(max-width:800px){#side{position:fixed;z-index:5;left:0;top:0;width:85%}}
+</style></head><body>
+<div id="app"><aside id="side"></aside><div id="main">
+<div class="top"><h1 id="ttl"></h1><div class="chmw" id="chmW"><button type="button" id="chm" title="Choose which charts to show">Charts: <b>All</b> ▾</button><div id="chmPop"></div></div><div class="vsw" id="vsw" role="tablist" aria-label="View"><button data-vw="all" role="tab">All units</button><button data-vw="ut" role="tab">By unit type</button></div><button id="tg" class="mtg" title="Hide or show filters" aria-label="Hide or show filters">☰</button></div>
+<div id="gxbar"></div><div class="kpis" id="kpis"></div><div class="chips" id="chips"></div>
+<div id="tip"></div><div id="ov"></div><div id="dr"></div><div id="gm"></div><div class="card" id="c1"></div><div class="card" id="c2"></div><div class="card" id="cp"></div><div class="card" id="c3"></div><div class="card" id="c4"></div><div id="utr"></div>
+</div></div>
+<script id="init" type="application/json">null</script>
+<script>
+const D=/*__DATA__*/null;
+const NC=D.cols.length,iS=NC,iT=NC+1,iY=NC+2,iP=NC+3,iB=NC+4,iM=NC+5;
+const ci=n=>D.cols.indexOf(n);
+const BANDS={bua:D.bands.bua,tot:D.bands.tot,maxtot:D.bands.tot};
+const BLAB={bua:'Gross BUA (sqm)',tot:'Min Total Unit Price ('+D.cur+' mn)',maxtot:'Max Total Unit Price ('+D.cur+' mn)'};
+const bandOf=(k,r)=>{let v=k=='bua'?r[iB]:k=='tot'?r[iT]/1e6:r[iM]/1e6;if(v<0)return -1;return BANDS[k].findIndex(b=>v>=b[0]&&v<b[1])};
+const blab=(k,b)=>k=='bua'?(b[1]>=99999?b[0]+'+':b[0]+'–'+b[1]):(b[1]>=9999?b[0]+'mn+':b[0]+'–'+b[1]+'mn');
+let S={avg:true,ph:false,out:false,sel:{},rng:{bua:[],tot:[],maxtot:[]},npv:D.npv,sort:{c1:['nom',1],c2:['nom',1],c3:['bua',1],c4:['nom',1],cp:['y',1]},mode:{c1:'line',c2:'line'},view:{c1:'chart',c2:'chart',c3:'chart',c4:'chart'},hide:true,theme:null,q:{},yr:null,yrp:{}};
+let INIT=JSON.parse(document.getElementById('init').textContent);
+// a saved project opening this page hands over its Pricing setup through the parent dashboard
+try{const P=window.parent!==window&&window.parent.MMS_PRICING_INIT;if(P&&P.district===D.district&&P.state)INIT=JSON.parse(JSON.stringify(P.state))}catch(e){}
+window.mmsState=()=>{try{return ser()}catch(e){return null}};
+if(INIT)S=Object.assign(S,INIT);
+else S.sel[0]=D.district!='All'?D.dict[D.cols[0]].map((_,i)=>i):[];
+S.sort.c3=S.sort.c3||['bua',1];S.view.c3=S.view.c3||'chart';S.mode=Object.assign({c1:'line',c2:'line'},S.mode||{});S.sort.c4=S.sort.c4||['nom',1];S.view.c4=S.view.c4||'chart';S.sort.cp=S.sort.cp||['y',1];S.view.cp=S.view.cp||'chart';
+S.sel=Object.fromEntries(Object.entries(S.sel).map(([k,v])=>[k,new Set(v)]));S.yrp=S.yrp||{};
+const DEVC=ci('Developer Name'),GL=['Unassigned','Prime','Sub-prime','Government'];let GMAP=new Map(),DG=[];
+function setGroups(p,s,g){GMAP=new Map();(g||[]).forEach(n=>GMAP.set(n,3));(s||[]).forEach(n=>GMAP.set(n,2));(p||[]).forEach(n=>GMAP.set(n,1));DG=D.dict['Developer Name'].map(n=>GMAP.get(n)||0)}
+setGroups(INIT&&INIT.groups?INIT.groups.prime:[],INIT&&INIT.groups?INIT.groups.sub:[],INIT&&INIT.groups?INIT.groups.government:[]);
+let setOpen=true,filtOpen=true;document.addEventListener('toggle',e=>{const x=e.target;if(x&&x.dataset){if(x.dataset.k==='settings')setOpen=x.open;else if(x.dataset.k==='filters')filtOpen=x.open}},true);
+const SNAP=JSON.stringify(ser());
+function ser(){return {hid:S.hid||{},php:S.php||{},ut:!!S.ut,yr:S.yr,yrp:S.yrp,avg:S.avg,ph:S.ph,out:S.out,sel:Object.fromEntries(Object.entries(S.sel).map(([k,v])=>[k,[...v]])),rng:S.rng,npv:S.npv,sort:S.sort,mode:S.mode,view:S.view,hide:S.hide,theme:S.theme,groups:{prime:[...GMAP].filter(x=>x[1]==1).map(x=>x[0]),sub:[...GMAP].filter(x=>x[1]==2).map(x=>x[0]),government:[...GMAP].filter(x=>x[1]==3).map(x=>x[0])}}}
+let XF=null;window._XF={};
+const PTC=ci('Property Type');
+const baseOf=r=>D.dict['Project Name'][r[ci('Project Name')]];
+const phList=b=>{const w=(S.php||{})[b];return !w?[]:Array.isArray(w)?w:[w]};
+const phOk=r=>{if(S.ph||!S.php)return true;const w=phList(baseOf(r));return !w.length||w.includes(phOf(r)||'(no phase)')};
+const pzs=r=>passes(r,S.ut&&PTC>=0?String(PTC):undefined);
+const pz=r=>pzs(r)&&phOk(r)&&(!XF||XF(r));
+const bid=id=>String(id).split('_')[0];
+const UTC=()=>{const pt=ci('Property Type'),ps=ci('Unit Position'),T=r=>pt<0?'':D.dict['Property Type'][r[pt]]||'',P=r=>ps<0?'':D.dict['Unit Position'][r[ps]]||'';
+ const base=[['ta','Typical Apartment',r=>T(r)=='Apartment'&&P(r)=='Typical'],['ga','Garden Apartment',r=>T(r)=='Apartment'&&P(r)=='Garden'],['th','Townhouse',r=>T(r)=='Townhouse'],['tw','Twinhouse',r=>T(r)=='Twinhouse'],['vi','Villa',r=>T(r)=='Villa']];
+ // a commercial scan (no residential unit types) gets one section per property type it has, largest first
+ if(pt>=0&&!DATA.some(r=>/^(Apartment|Townhouse|Twinhouse|Villa|Duplex|Penthouse|Studio|Chalet|Loft|Cabin)$/.test(T(r)))){const c=new Map();DATA.forEach(r=>{const t=T(r);if(t)c.set(t,(c.get(t)||0)+1)});
+  return [...c].sort((x,y)=>y[1]-x[1]).map(([n],i)=>['c'+i,n,r=>T(r)==n])}
+ const sel=pt<0?[]:[...(S.sel[pt]||[])].map(i=>D.dict['Property Type'][i]).filter(n=>n&&!['Townhouse','Twinhouse','Villa'].includes(n)).sort();
+ return base.concat(sel.map((n,i)=>['x'+i,n=='Apartment'?'Apartment (all)':n,r=>T(r)==n]))};
+const passes=(r,skip)=>{for(const c in S.sel){const s=S.sel[c];if(c!==skip&&s.size&&!s.has(c==='grp'?DG[r[DEVC]]:r[+c]))return false}
+ for(const k in S.rng){const a=S.rng[k];if(k!==skip&&a.length&&!a.includes(bandOf(k,r)))return false}return true};
+const tick=(n)=>n; 
+function nf(r,pi){ // NPV factor
+ const y=r[iY],d=r[iP]/100;if(!(y>0))return 1;const n=Math.max(1,Math.round(y*4)),q=Math.pow(1+S.npv/100,.25)-1;
+ const ann=q>0?(1-Math.pow(1+q,-n))/q:n;return d+(1-d)*ann/n}
+const fk=v=>Math.round(v/1000)+'k',fm=v=>(v/1e6).toFixed(1)+'mn',fi=v=>Math.round(v).toLocaleString();
+const phOf=r=>{const v=D.extra[r.ix][1];return v&&v!=='-'?v:''};
+const labelOf=r=>{const p=D.dict['Project Name'][r[ci('Project Name')]];if(!S.ph)return p;const h=phOf(r);return h&&h!==p?p+' · '+h:p};
+function dropOut(rows,mi){const g=new Map();for(const r of rows){const k=labelOf(r);(g.get(k)||g.set(k,[]).get(k)).push(r)}
+ const keep=[];for(const a of g.values()){let m=0,q=0;for(const r of a)m+=r[mi];m/=a.length;for(const r of a)q+=(r[mi]-m)*(r[mi]-m);const sd=Math.sqrt(q/a.length);
+  for(const r of a)if(sd===0||Math.abs(r[mi]-m)<=2*sd)keep.push(r)}return keep}
+function agg(rows){const m=new Map(),dc=ci('Developer Name');
+ for(const r of rows){const k=labelOf(r);let o=m.get(k);if(!o){o={p:k,base:D.dict['Project Name'][r[ci('Project Name')]],ph:S.ph?phOf(r):'',fin:new Set(),bs:0,bn:0,d:D.dict['Developer Name'][r[dc]],n:0,s:0,sn:0,t:0,tn:0,y:0,dp:0,a:[1e18,0,1e18,0,1e18,0,1e18,0]};m.set(k,o)}
+  const f=nf(r),v=[r[iS],r[iS]*f,r[iT],r[iT]*f];{const fc=ci('Finishing Status');if(fc>=0){const x=D.dict['Finishing Status'][r[fc]];if(x)o.fin.add(x)}if(r[iB]>0){o.bs+=r[iB];o.bn++}}o.n++;o.s+=v[0];o.sn+=v[1];o.t+=v[2];o.tn+=v[3];o.y+=r[iY];o.dp+=r[iP];
+  for(let j=0;j<4;j++){if(v[j]<o.a[2*j])o.a[2*j]=v[j];if(v[j]>o.a[2*j+1])o.a[2*j+1]=v[j]}}
+ return [...m.values()].map(o=>({p:o.p,base:o.base,ph:o.ph,fin:[...o.fin].sort().join(', '),bua:o.bn?o.bs/o.bn:null,bt:o.bs,bn:o.bn,vt:o.t,vn:o.tn,d:o.d,n:o.n,nom:o.s/o.n,npv:o.sn/o.n,tnom:o.t/o.n,tnpv:o.tn/o.n,y:o.y/o.n,dp:o.dp/o.n,
+  nomMin:o.a[0],nomMax:o.a[1],npvMin:o.a[2],npvMax:o.a[3],tnomMin:o.a[4],tnomMax:o.a[5],tnpvMin:o.a[6],tnpvMax:o.a[7]}))}
+// keep the filter menu where it was when it redraws (no jump back to the top after ticking a box)
+function sidebar(){const el=document.getElementById('side'),top=el.scrollTop,lists={};
+ el.querySelectorAll('.fo').forEach(f=>{const d=f.closest('details[data-k]');if(d)lists[d.dataset.k]=f.scrollTop});
+ sidebar0();el.scrollTop=top;
+ el.querySelectorAll('.fo').forEach(f=>{const d=f.closest('details[data-k]');if(d&&lists[d.dataset.k])f.scrollTop=lists[d.dataset.k]})}
+function sidebar0(){const el=document.getElementById('side');const open=new Set([...el.querySelectorAll('details[open]')].map(x=>x.dataset.k));
+ const tcase=s=>String(s).toLowerCase().replace(/[a-z][a-z]*/g,w=>({bua:'BUA',egp:'EGP',sqm:'sqm',mn:'mn'})[w]||w[0].toUpperCase()+w.slice(1));
+ const sv=n=>n.length==1?esc(n[0]):n.length?n.length+' selected':'';
+ const blk=(k,label,names,body)=>`<details class="fx" data-k="${k}" ${open.has(k)?'open':''}><summary><span class="lab">${tcase(label)}</span><span class="val ${names.length?'on':''}">${sv(names)}</span></summary><div class="fxb">${body}</div></details>`;
+ const grp=(c,label)=>{const idx=+c,vals=D.dict[D.cols[idx]],cnt=new Array(vals.length).fill(0);
+  for(const r of DATA)if(passes(r,String(idx)))cnt[r[idx]]++;const sel=S.sel[idx]||new Set(),q=(S.q[idx]||'').toLowerCase();
+  const sh=vals.map((v,i)=>[v,i]).filter(([v])=>v.toLowerCase().includes(q));
+  return blk('c'+idx,label,[...sel].map(i=>vals[i]||'(blank)'),`${vals.length>8?`<input type="search" placeholder="Search ${label.toLowerCase()}" value="${S.q[idx]||''}" data-q="${idx}">`:''}<div class="fxa"><button class="lk" data-all="${idx}">Select all</button><button class="lk" data-clr="${idx}">Clear</button></div><div class="fo">${sh.map(([v,i])=>`<label><input type="checkbox" data-c="${idx}" data-i="${i}" ${sel.has(i)?'checked':''}><span class="t">${v||'(blank)'}</span><span class="n">${cnt[i]}</span></label>`).join('')}</div>`)};
+ const rg=k=>{const cnt=BANDS[k].map(()=>0);for(const r of DATA)if(passes(r,k)){const b=bandOf(k,r);if(b>=0)cnt[b]++}
+  const sel=S.rng[k];return blk(k,BLAB[k],sel.map(i=>blab(k,BANDS[k][i])),`<div class="fo">${BANDS[k].map((b,i)=>cnt[i]?`<label><input type="checkbox" data-r="${k}" data-i="${i}" ${sel.includes(i)?'checked':''}><span class="t">${blab(k,b)}</span><span class="n">${cnt[i]}</span></label>`:'').join('')}</div>`)};
+ const gfilter=()=>{const cnt=[0,0,0,0];for(const r of DATA)if(passes(r,'grp'))cnt[DG[r[DEVC]]]++;const sel=S.sel.grp||new Set();
+  return blk('grp','Developer group',[...sel].map(i=>GL[i]),`<div class="fo">${[1,2,3,0].map(i=>`<label><input type="checkbox" data-c="grp" data-i="${i}" ${sel.has(i)?'checked':''}><span class="t">${GL[i]}</span><span class="n">${cnt[i]}</span></label>`).join('')}</div>`)};
+ const mainL=D.main.map(n=>grp(ci(n),n)+(n=='Developer Name'?gfilter():'')).join('');
+ const settings=`<details class="fg stg" data-k="settings" ${setOpen?'open':''}><summary>Chart settings</summary>
+  <div class="sg"><div class="sl">Data</div><div class="sb"><button data-out class="${S.out?'on':''}" title="Remove outliers: excludes units priced more than two standard deviations (±2σ) from their project's average">Remove Outliers</button><button data-ph class="${S.ph?'on':''}" title="Show each phase of a project as its own entry">Separate Phases</button><button data-avg class="${S.avg?'on':''}" title="Show the overall average line on each chart">Overall Average Line</button><label class="fld" title="Discount rate used for NPV prices"><span>NPV Rate %</span><input type="number" step="0.5" min="0" max="60" value="${S.npv}" data-npv aria-label="NPV rate"></label></div>
+  </div>
+  <div class="sg"><div class="sl">Dashboard</div><div class="sb"><button id="dg" title="Assign developers to Prime, Sub-prime or Government">Developer Groups</button><button id="rs" title="Return filters and settings to how the page opened">Reset</button><button id="sv" title="Download a copy of this dashboard that opens with the current filters and settings">Save Filtered Copy</button></div>${/none loaded|not saved/.test(GSRC||'')?`<div class="gnote">${esc(GSRC)}</div>`:''}</div>
+  <div class="sg"><div class="sl">Export</div><div class="sb">${S.ut?'<button data-utx title="One workbook: summary grid plus a sheet per unit type">Unit Type Report to Excel</button>':''}<button data-xl="c1" title="Download the price per sqm chart data as Excel">Price/sqm to Excel</button><button data-xl="c2" title="Download the ticket price chart data as Excel">Ticket to Excel</button><button data-xg="c1" class="${GXM?'on':''}" title="Queue several chart setups and export them as separate tabs in one Excel file">${GXM?'Exit Group Export':'Group Export'}</button><button data-pdf title="Save the dashboard with the current filters as a PDF (the print window opens: choose Save as PDF)">Export to PDF</button></div>${GXM?'<div class="sb"><button data-xa="c1" class="on">Add Price/sqm</button><button data-xa="c2" class="on">Add Ticket</button></div>':''}</div></details>`;
+ const nAct=(window._ch||[]).length;
+ const nAll=DATA.length,nPass=DATA.filter(r=>passes(r)).length;
+ el.innerHTML=`<div class="sw">${settings}</div><div class="fpn"><div class="fh"><b>Filters</b><button class="lk" id="rs2">Reset</button><span class="cnt">${nPass.toLocaleString()} of ${nAll.toLocaleString()} units</span></div>`+mainL+rg('bua')+rg('tot')+rg('maxtot')+`<details class="fx more" data-k="more" ${open.has('more')?'open':''}><summary><span class="lab">More Filters</span><span class="val">${D.more.length} fields</span></summary><div class="fxm">${D.more.map(n=>grp(ci(n),n)).join('')}</div></details></div>`}
+const sortCtl=(id,basis)=>{const [sk,sd]=S.sort[bid(id)];return `<span class="cc">Sort by ${basis?`<span class="seg1"><button data-sb="${id}:nom" class="${sk=='nom'?'on':''}">Nominal</button><button data-sb="${id}:npv" class="${sk=='npv'?'on':''}">NPV</button></span>`:''}<span class="seg1"><button data-sdb="${id}:1" class="${sd==1?'on':''}">High → Low</button><button data-sdb="${id}:-1" class="${sd==-1?'on':''}">Low → High</button></span></span>`};
+function chart(id,key,title,fmtY,fmtL,yrs){const sid=bid(id);window._XF[id]=XF;if(S.yr!=null||nOv())title+=' · '+(nOv()?'mixed plans':planName());const pre=DATA.filter(pz),all=planRows(pre),kept=S.out?dropOut(all,key=='s'?iS:iT):all,rows=agg(kept),allN={};for(const r of all){const n=labelOf(r);allN[n]=(allN[n]||0)+1}
+ rows.forEach(r=>{r.rm=allN[r.p]-r.n});const nk=key=='s'?'nom':'tnom',pk=key=='s'?'npv':'tnpv';
+ const mi0=key=='s'?iS:iT;let on=0,osn=0,osp=0;for(const r of kept){on++;osn+=r[mi0];osp+=r[mi0]*nf(r)}const OV=on?{n:on,nom:osn/on,npv:osp/on}:null;(window._OV=window._OV||{})[id]=OV;
+ const [sk,sd]=S.sort[sid];const sf=sk=='nom'?nk:pk;rows.sort((a,b)=>sd*(b[sf]-a[sf]));
+ const LM=S.mode[sid]=='line',el=document.getElementById(id),v=S.view[sid];(window._R=window._R||{})[id]=rows;(window._K=window._K||{})[id]=kept;
+ const leg=`<div class="leg"><span><i style="background:var(--nav)"></i>Nominal</span><span><i style="background:var(--org)"></i>NPV @ ${S.npv}%</span>${S.avg&&OV?`<span class="ov">Overall Avg (${OV.n.toLocaleString()} units): <b style="color:var(--nav)">${key=='s'?fk(OV.nom):fn1(OV.nom)+' mn'}</b> Nominal · <b style="color:var(--org)">${key=='s'?fk(OV.npv):fn1(OV.npv)+' mn'}</b> NPV</span>`:''}${key=='t'?'<span>Numbers above are in EGP mn</span>':''}<span>${LM?'line = average':'dot = average · bar = min to max'}${S.out?' · outliers removed':''}${S.ph?' · phases separate':''}${S.yr!=null&&!nOv()?' · '+planName()+' prices only':''}${nOv()?' · plans: '+planName():''}</span></div>`;
+
+ let h=`<div class="ctl"><h2>${title}</h2>
+ ${sortCtl(id,true)}
+ <span class="seg1" title="Range or average view"><button data-m="${id}:range" class="${!LM?'on':''}">Min - Avg - Max</button><button data-m="${id}:line" class="${LM?'on':''}">Average line</button></span>
+ ${v=='table'&&PY.length?`<span class="cc">Installment years ${planSel('yrvis')}</span>`:''}<button data-v="${id}:chart" class="${v=='chart'?'on':''}">Chart</button><button data-v="${id}:table" class="${v=='table'?'on':''}">Table</button></div>`;
+ if(!rows.length){el.innerHTML=h+(S.yr!=null?`<p>No units offer the ${planName()} under the current filters. ${planSel('yrvis')}</p>`:'<p>No units match the filters.</p>')+leg;return}
+ if(v=='table'){h+=`<div class="sc" style="max-height:480px;overflow:auto"><table><tr><th>#</th><th>Project</th><th>Developer</th><th>Group</th><th>Units</th>${S.out?'<th>Outliers removed</th>':''}<th>Plan yrs</th><th>Down pmt %</th><th>Nominal avg</th><th>Nominal min–max</th><th>NPV avg</th><th>NPV min–max</th><th>Gap</th><th></th></tr>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.p}</td><td>${r.d}</td><td>${GL[GMAP.get(r.d)||0]}</td><td>${r.n}</td>${S.out?`<td>${r.rm}</td>`:''}<td>${r.y.toFixed(1)}</td><td>${r.dp.toFixed(1)}</td><td>${fi(r[nk])}</td><td>${fi(r[nk+'Min'])} – ${fi(r[nk+'Max'])}</td><td>${fi(r[pk])}</td><td>${fi(r[pk+'Min'])} – ${fi(r[pk+'Max'])}</td><td>${((r[pk]/r[nk]-1)*100).toFixed(1)}%</td><td><button data-u="${id}:${i}">View units</button></td></tr>`).join('')}${S.avg&&OV?`<tr style="font-weight:700"><td></td><td>Overall average</td><td></td><td></td><td>${OV.n}</td>${S.out?'<td></td>':''}<td></td><td></td><td>${fi(key=='s'?OV.nom:OV.nom)}</td><td></td><td>${fi(OV.npv)}</td><td></td><td>${((OV.npv/OV.nom-1)*100).toFixed(1)}%</td><td></td></tr>`:''}</table></div>`;el.innerHTML=h+leg;return}
+ const cw=104,L=84,T=yrs?46:14,H=300,B=90,W=L+rows.length*cw+10,mx=Math.max(...rows.map(r=>LM?Math.max(r[nk],r[pk]):Math.max(r[nk+'Max'],r[pk+'Max'])))*1.12,y=x=>T+H-x/mx*H;
+ let ovl='';let s=`<svg data-l="${L}" data-ax="${T+H}" width="${W}" height="${T+H+B}" font-size="11" font-family="inherit">`;
+ for(let i=0;i<5;i++){const val=mx*i/4;s+=`<line x1="${L}" x2="${W}" y1="${y(val)}" y2="${y(val)}" stroke="var(--line)"/><text x="${L-6}" y="${y(val)+4}" text-anchor="end" fill="var(--mute)">${fmtY(val)}</text>`}
+ if(yrs)s+=yrsLab(L,T,1);
+ rows.forEach((r,i)=>{const x=L+i*cw+cw/2;if(i%2==0)s+=`<rect x="${L+i*cw}" y="${T-(yrs?40:0)}" width="${cw}" height="${H+(yrs?40:0)}" fill="var(--band)"/>`;
+  if(yrs)s+=yrsStrip(r,x,T,cw,PY.length,r.p in S.yrp);
+  const wr=(str,n,m)=>{const out=[];let cur='';for(const w of String(str).split(/\s+/)){if(!w)continue;if((cur?cur+' '+w:w).length<=n)cur=cur?cur+' '+w:w;else{if(cur)out.push(cur);cur=w.length>n?w.slice(0,n-1)+'…':w}}if(cur)out.push(cur);if(out.length>m){out.length=m;const l=out[m-1];out[m-1]=(l.length>=n?l.slice(0,n-1):l)+'…'}return out};
+  const pl=wr(r.p,15,2),dl=wr(r.d,17,2);let ty=T+H+18;
+  s+=`<text x="${x}" text-anchor="middle" font-weight="700" fill="var(--nav)">${pl.map((l,k)=>`<tspan x="${x}" y="${ty+k*13}">${esc(l)}</tspan>`).join('')}</text><text x="${x}" text-anchor="middle" font-size="10" fill="var(--nav)">${dl.map((l,k)=>`<tspan x="${x}" y="${ty+pl.length*13+3+k*12}">${esc(l)}</tspan>`).join('')}</text>`});
+ if(S.avg&&OV){for(const [v,c] of [[OV.nom,'var(--nav)'],[OV.npv,'var(--org)']]){const yy=y(v);ovl+=`<line x1="${L}" x2="${W}" y1="${yy}" y2="${yy}" stroke="${c}" stroke-width="1.4" stroke-dasharray="6 4" opacity=".4"/>`}}
+ s+=ovl;
+ if(LM){for(const [k,c,up] of [[nk,'var(--nav)',1],[pk,'var(--org)',0]]){
+  s+=`<polyline fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round" points="${rows.map((r,i)=>(L+i*cw+cw/2)+','+y(r[k])).join(' ')}"/>`;
+  rows.forEach((r,i)=>{const x=L+i*cw+cw/2,yy=y(r[k]),above=up?(r[k]>=r[k==nk?pk:nk]):(r[k]>r[k==nk?pk:nk]);s+=`<circle cx="${x}" cy="${yy}" r="4" fill="${c}" stroke="var(--bg)" stroke-width="1.2"/><text x="${x}" y="${above?yy-9:yy+17}" text-anchor="middle" fill="${c}" font-weight="700" font-size="10.5">${fmtL(r[k])}</text>`})}}
+ else for(const [k,c,dx,an] of [[nk,'var(--nav)',-18,'end'],[pk,'var(--org)',18,'start']]){
+  rows.forEach((r,i)=>{const x=L+i*cw+cw/2+dx,lo=r[k+'Min'],hi=r[k+'Max'];
+   s+=`<line x1="${x}" x2="${x}" y1="${y(lo)}" y2="${y(hi)}" stroke="${c}" stroke-width="1.4" opacity=".3"/><line x1="${x-3.5}" x2="${x+3.5}" y1="${y(lo)}" y2="${y(lo)}" stroke="${c}" stroke-width="1.3" opacity=".4"/><line x1="${x-3.5}" x2="${x+3.5}" y1="${y(hi)}" y2="${y(hi)}" stroke="${c}" stroke-width="1.3" opacity=".4"/>
+   <text x="${x}" y="${y(hi)-5}" text-anchor="middle" fill="${c}" font-size="9" opacity=".6">${fmtL(hi)}</text><text x="${x}" y="${y(lo)+12}" text-anchor="middle" fill="${c}" font-size="9" opacity=".6">${fmtL(lo)}</text>
+   <circle cx="${x}" cy="${y(r[k])}" r="4" fill="${c}" stroke="var(--bg)" stroke-width="1.2"/><text x="${x+(dx<0?-7:7)}" y="${y(r[k])+4}" text-anchor="${an}" fill="${c}" font-weight="700">${fmtL(r[k])}</text>`})}
+ rows.forEach((r,i)=>{s+=`<rect class="hit" data-h="${id}:${i}" x="${L+i*cw}" y="${T-(yrs?40:0)}" width="${cw}" height="${H+(yrs?40:0)}" fill="transparent" style="cursor:pointer"/>`});
+ el.innerHTML=h+`<div class="sc${yrs&&PY.length?' yp':''}">${s}</svg>${yrs?planSel('yrov',`top:${T-40}px;width:${L-2}px;height:26px`):''}${yrs&&PY.length?(()=>{const cnt=new Map();for(const r of pre){const k=labelOf(r);let m=cnt.get(k);if(!m)cnt.set(k,m=new Map());for(const q of (D.plans[r.ix]||[]))m.set(q[0],(m.get(q[0])||0)+1)}return rows.map((r,i)=>projSel(id,i,r,cnt,L,T,cw)).join('')})():''}</div>`+leg}
+let DATA=D.rows;
+const fa=x=>x>=1e6?(x/1e6).toFixed(2)+'M':x>=1e3?(x/1e3).toFixed(1)+'k':String(Math.round(x));
+const wrapT=(str,n,m)=>{const out=[];let cur='';for(const w of String(str).split(/\s+/)){if(!w)continue;if((cur?cur+' '+w:w).length<=n)cur=cur?cur+' '+w:w;else{if(cur)out.push(cur);cur=w.length>n?w.slice(0,n-1)+'…':w}}if(cur)out.push(cur);if(out.length>m){out.length=m;const l=out[m-1];out[m-1]=(l.length>=n?l.slice(0,n-1):l)+'…'}return out};
+
+const fn1=x=>(x/1e6).toLocaleString('en-US',{minimumFractionDigits:x>=1e8?0:1,maximumFractionDigits:x>=1e8?0:1});
+const yrsStrip=(r,x,T,cw,dd,ov)=>{cw=cw||104;return `<rect x="${x-cw/2+2}" y="${T-40}" width="${cw-4}" height="26" rx="6" style="fill:color-mix(in srgb,var(--nav) 12%,var(--bg))"${ov?' stroke="var(--nav)" stroke-width="1.5"':''}/><text x="${x}" y="${T-23}" text-anchor="middle" font-weight="700" fill="var(--nav)" font-size="12">${r.y==null?'–':r.y.toFixed(1)}${dd?'<tspan class="dd" font-size="9" font-weight="400"> ▾</tspan>':''}</text>`};
+const yrsLab=(L,T,dd)=>dd&&PY.length?`<text text-anchor="end" x="${L-6}" y="${T-23}" font-size="10" ${S.yr==null?'fill="var(--mute)"':'fill="var(--nav)" font-weight="700"'}>${planName(1)}<tspan class="dd"> ▾</tspan></text>`:(S.yr!=null||nOv())?`<text text-anchor="end" x="${L-6}" y="${T-23}" font-size="10" fill="var(--nav)" font-weight="700">${planName(1)}</text>`:`<text text-anchor="end" x="${L-6}" y="${T-23}" font-size="10" fill="var(--mute)">Avg Pmt Years</text>`;
+/* ---- Installment-years plan picker (price per sqm and ticket charts, one shared choice) ---- */
+const PY=D.planYears||[];
+const nOv=()=>S.yrp?Object.keys(S.yrp).length:0;
+const yName=y=>y==null?'average':y===0?'cash':y+(y==1?' year':' years');
+const planName=s=>nOv()?(s?'Mixed Plans':(S.yr==null?'average':yName(S.yr))+' for most projects, '+nOv()+' set per project'):S.yr==null?(s?'Avg Pmt Years':'Average of all plans'):S.yr===0?(s?'Cash Price':'Cash price'):(s?S.yr+'-Yr Plan':S.yr+'-year plan');
+const planDesc=()=>planName()+(nOv()?' ('+Object.entries(S.yrp).map(([k,v])=>k+': '+yName(v)).join('; ')+')':'');
+const yFor=r=>{if(!nOv())return S.yr;const k=labelOf(r);return k in S.yrp?S.yrp[k]:S.yr};
+function planRows(rows){if(!D.plans||(S.yr==null&&!nOv()))return rows;const out=[];
+ for(const r of rows){const y=yFor(r);if(y==null){out.push(r);continue}const p=D.plans[r.ix];if(!p)continue;for(const q of p)if(q[0]===y){const c=r.slice();c.ix=r.ix;c[iS]=r[iT]>0?r[iS]*q[1]/r[iT]:r[iS];c[iT]=q[1];c[iM]=q[1];c[iY]=y;c[iP]=q[2];out.push(c);break}}return out}
+function planSel(cls,st){if(!PY.length)return '';const cnt=new Map();for(const r of DATA)if(passes(r))for(const q of (D.plans[r.ix]||[]))cnt.set(q[0],(cnt.get(q[0])||0)+1);
+ return `<select data-yr class="${cls}" ${st?`style="${st}"`:''} title="Installment years: show the price for one payment plan, or the average across all plans" aria-label="Installment years">${nOv()?'<option value="__mix" selected disabled hidden>Mixed plans</option>':''}<option value="" ${S.yr==null&&!nOv()?'selected':''}>Average (all plans)</option>${PY.map(y=>`<option value="${y}" ${S.yr===y&&!nOv()?'selected':''}>${y?y+(y==1?' year':' years'):'Cash'} · ${(cnt.get(y)||0).toLocaleString()} units</option>`).join('')}</select>`}
+function projSel(id,i,r,cnt,L,T,cw){const m=cnt.get(r.p)||new Map(),cur=r.p in S.yrp?S.yrp[r.p]:S.yr,ys=[...m.keys()].sort((a,b)=>a-b);
+ return `<select data-yp="${id}:${i}" class="yrov" style="left:${L+i*cw+2}px;top:${T-40}px;width:${cw-4}px;height:26px" title="Installment years for ${esc(r.p)}" aria-label="Installment years for ${esc(r.p)}"><option value="" ${cur==null?'selected':''}>Average (all plans)</option>${ys.map(y=>`<option value="${y}" ${cur===y?'selected':''}>${y?y+(y==1?' year':' years'):'Cash'} · ${m.get(y)} units</option>`).join('')}</select>`}
+const fb=x=>(x/1e9).toFixed(2)+' Bn';
+const fv=x=>x>=1e9?(x/1e9).toFixed(2)+'bn':(x/1e6).toFixed(1)+'mn';
+/* ---- Payment plan by project: follows the installment-years choice of the price per sqm and ticket charts ---- */
+function chartPlan(id='cp'){const el=document.getElementById(id),v=S.view.cp;window._XF[id]=XF;
+ // every plan a project offers, shown separately (not averaged); a chosen plan narrows it to that plan
+ const pre=DATA.filter(pz),all=planRows(pre),kept=S.out?dropOut(all,iT):all,rows=agg(kept),chosen=S.yr!=null||nOv();
+ const pm=new Map();for(const r of kept){const k=labelOf(r);let m=pm.get(k);if(!m)pm.set(k,m=new Map());
+  const list=chosen||!D.plans||!D.plans[r.ix]?[[r[iY],r[iT],r[iP]]]:D.plans[r.ix];
+  for(const q of list){const y=+q[0]||0;let o=m.get(y);if(!o)m.set(y,o={y,n:0,dp:0});o.n++;o.dp+=+q[2]||0}}
+ rows.forEach(r=>{r.plans=[...(pm.get(r.p)||new Map()).values()].map(o=>({y:o.y,n:o.n,dp:o.dp/o.n})).sort((a,b)=>a.y-b.y);r.maxY=Math.max(0,...r.plans.map(p=>p.y));r.minY=Math.min(...r.plans.map(p=>p.y));r.minDp=Math.min(...r.plans.map(p=>p.dp));r.maxDp=Math.max(...r.plans.map(p=>p.dp))});
+ const [sk,sd]=S.sort.cp,SK=sk=='dp'?(sd==1?'maxDp':'minDp'):(sd==1?'maxY':'minY');rows.sort((a,b)=>sd*(b[SK]-a[SK])||a.p.localeCompare(b.p));
+ (window._R=window._R||{})[id]=rows;(window._K=window._K||{})[id]=kept;
+ const allPl=rows.flatMap(r=>r.plans),ys=[...new Set(allPl.map(p=>p.y))].sort((a,b)=>a-b),cnt=new Map();rows.forEach(r=>r.plans.forEach(p=>cnt.set(p.y,(cnt.get(p.y)||0)+1)));
+ const top=[...cnt].sort((a,b)=>b[1]-a[1])[0],lowDp=allPl.length?Math.min(...allPl.map(p=>p.dp)):0,yl=y=>y>0?(+y.toFixed(1))+'y':'Cash',dl=d=>(+d.toFixed(1))+'%';
+ let title='Payment plans by project';if(chosen)title+=' · '+(nOv()?'mixed plans':planName());
+ let h=`<div class="ctl"><h2>${title}</h2><span class="cc">Sort by <select class="cps" data-cps title="Sort the projects">${[['y:1','Longest plan'],['y:-1','Shortest plan'],['dp:1','Highest DP'],['dp:-1','Lowest DP']].map(([v,l])=>`<option value="${v}" ${v===sk+':'+sd?'selected':''}>${l}</option>`).join('')}</select></span><button data-v="cp:chart" class="${v=='chart'?'on':''}">Chart</button><button data-v="cp:table" class="${v=='table'?'on':''}">Table</button></div>`;
+ if(!rows.length){el.innerHTML=h+(S.yr!=null?`<p>No units offer the ${planName()} under the current filters.</p>`:'<p>No units match the filters.</p>');return}
+ h+=`<div class="tb"><div><b>${kept.length.toLocaleString()}</b><span>Units</span></div><div><b>${rows.length.toLocaleString()}</b><span>${S.ph?'Project phases':'Projects'}</span></div><div><b style="color:var(--nav)">${ys.length}</b><span>Plan lengths offered</span></div><div><b style="color:var(--nav)">${top?yl(top[0])+' · '+top[1]+' projects':'–'}</b><span>Most offered plan</span></div><div><b style="color:var(--org)">${dl(lowDp)}</b><span>Lowest down payment</span></div></div>`;
+ const leg=`<div class="leg"><span><i style="background:var(--nav)"></i>Plan length (years), one bar per plan offered</span><span><i style="background:var(--org)"></i>Down payment of that plan</span><span>${chosen?'showing the '+esc(planDesc())+' chosen in the charts above':'every plan each project offers; choose a plan in the charts above to show only that plan'}${S.out?' · outliers removed':''}${S.ph?' · phases separate':''}</span></div>`;
+ if(v=='table'){const mxp=Math.max(...rows.map(r=>r.plans.length));el.innerHTML=h+`<div class="sc" style="max-height:480px;overflow:auto"><table><tr><th>#</th><th>Project</th><th>Developer</th><th>Group</th><th>Units</th>${Array.from({length:mxp},(_,k)=>`<th>Plan ${k+1}</th>`).join('')}<th></th></tr>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.p}</td><td>${r.d}</td><td>${GL[GMAP.get(r.d)||0]}</td><td>${r.n}</td>${Array.from({length:mxp},(_,k)=>{const p=r.plans[k];return `<td>${p?yl(p.y)+' · '+dl(p.dp)+' down':''}</td>`}).join('')}<td><button data-u="${id}:${i}">View units</button></td></tr>`).join('')}</table></div>`+leg;return}
+ const cw=104,L=84,T=24,H=260,B=90,W=L+rows.length*cw+10,mx=Math.max(4,Math.ceil(Math.max(...allPl.map(p=>p.y))*1.12/4)*4),y=x=>T+H-x/mx*H;
+ let s=`<svg data-l="${L}" data-ax="${T+H}" width="${W}" height="${T+H+B}" font-size="11" font-family="inherit">`;
+ for(let i=0;i<5;i++){const val=mx*i/4;s+=`<line x1="${L}" x2="${W}" y1="${y(val)}" y2="${y(val)}" stroke="var(--line)"/><text x="${L-6}" y="${y(val)+4}" text-anchor="end" fill="var(--mute)">${val} yrs</text>`}
+ rows.forEach((r,i)=>{const x0=L+i*cw,x=x0+cw/2;if(i%2==0)s+=`<rect x="${x0}" y="${T}" width="${cw}" height="${H}" fill="var(--band)"/>`;
+  const k=r.plans.length,gap=3,bw=Math.max(7,Math.min(30,(cw-12-(k-1)*gap)/k)),tw=k*bw+(k-1)*gap,ov=r.p in (S.yrp||{});
+  r.plans.forEach((p,j)=>{const bx=x-tw/2+j*(bw+gap),cx=bx+bw/2,top=y(p.y),bh=T+H-top;
+   if(p.y>0)s+=`<rect x="${bx}" y="${top}" width="${bw}" height="${bh}" rx="2" fill="var(--nav)" opacity=".92"${ov?' stroke="var(--org)" stroke-width="2"':''}/>`;
+   s+=`<text x="${cx}" y="${(p.y>0?top:T+H)-5}" text-anchor="middle" font-weight="700" font-size="${bw<16?9:10.5}" fill="var(--nav)">${yl(p.y)}</text>`;
+   const lab=dl(p.dp)+(bw>=22?' DP':'');
+   if(p.y>0&&bh>44)s+=`<text transform="translate(${cx+3.5},${T+H-6}) rotate(-90)" font-weight="700" font-size="${bw<12?8.5:10}" fill="#fff">${lab}</text>`;
+   else s+=`<text transform="translate(${cx+3.5},${(p.y>0?top:T+H)-22}) rotate(-90)" font-weight="700" font-size="9.5" fill="var(--org)">${lab}</text>`});
+  const pl=wrapT(r.p,15,2),dlb=wrapT(r.d,17,2),ty=T+H+18;
+  s+=`<text x="${x}" text-anchor="middle" font-weight="700" fill="var(--nav)">${pl.map((l,kk)=>`<tspan x="${x}" y="${ty+kk*13}">${esc(l)}</tspan>`).join('')}</text><text x="${x}" text-anchor="middle" font-size="10" fill="var(--nav)">${dlb.map((l,kk)=>`<tspan x="${x}" y="${ty+pl.length*13+3+kk*12}">${esc(l)}</tspan>`).join('')}</text>`});
+ rows.forEach((r,i)=>{s+=`<rect class="hit" data-h="${id}:${i}" x="${L+i*cw}" y="${T}" width="${cw}" height="${H}" fill="transparent" style="cursor:pointer"/>`});
+ el.innerHTML=h+`<div class="sc">${s}</svg></div>`+leg}
+function chartVal(id='c4'){const el=document.getElementById(id),v=S.view.c4;window._XF[id]=XF;
+ const all=planRows(DATA.filter(pz)),kept=S.out?dropOut(all,iT):all,rows=agg(kept),[sk,sd]=S.sort.c4,k=sk=='nom'?'vt':'vn';
+ const tN=rows.reduce((a,r)=>a+r.vt,0),tV=rows.reduce((a,r)=>a+r.vn,0),units=kept.length;rows.forEach(r=>{r.sh=tN?r.vt/tN:0});
+ rows.sort((a,b)=>sd*(b[k]-a[k])||a.p.localeCompare(b.p));(window._R=window._R||{})[id]=rows;(window._K=window._K||{})[id]=kept;const PYM=planYrs(all);
+ const top=rows.slice().sort((a,b)=>b.vt-a.vt)[0];
+ let h=`<div class="ctl"><h2>Total value offered by project (${D.cur})${S.yr!=null||nOv()?' · '+(nOv()?'mixed plans':planName()):''}</h2>${sortCtl(id,true)}<button data-v="${id}:chart" class="${v=='chart'?'on':''}">Chart</button><button data-v="${id}:table" class="${v=='table'?'on':''}">Table</button></div>`;
+ if(!rows.length){el.innerHTML=h+'<p>No units match the filters.</p>';return}
+ h+=`<div class="tb"><div><b style="color:var(--nav)">${fv(tN)}</b><span>Total value (nominal)</span></div><div><b style="color:var(--org)">${fv(tV)}</b><span>Total value (NPV @ ${S.npv}%)</span></div><div><b>${units.toLocaleString()}</b><span>Units</span></div><div><b>${rows.length.toLocaleString()}</b><span>${S.ph?'Project phases':'Projects'}</span></div><div><b>${esc(top.p)} · ${(top.sh*100).toFixed(1)}%</b><span>Largest project</span></div></div>`;
+ const leg=`<div class="leg"><span><i style="background:var(--nav)"></i>Nominal</span><span><i style="background:var(--org)"></i>NPV @ ${S.npv}%</span><span>bar = sum of Min Total Unit Price of the units offered · pill = number of units${S.yr!=null||nOv()?' · only units offering the '+planName()+' chosen above':''}${S.out?' · outliers removed':''}${S.ph?' · phases separate':''}</span></div>`;
+ if(v=='table'){el.innerHTML=h+`<div class="sc" style="max-height:480px;overflow:auto"><table><tr><th>#</th><th>Project</th><th>Developer</th><th>Group</th><th>Units</th><th>Total value nominal (${D.cur} mn)</th><th>Total value NPV (${D.cur} mn)</th><th>Gap</th><th>Share</th><th></th></tr>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.p}</td><td>${r.d}</td><td>${GL[GMAP.get(r.d)||0]}</td><td>${r.n}</td><td>${(r.vt/1e6).toLocaleString(undefined,{maximumFractionDigits:1})}</td><td>${(r.vn/1e6).toLocaleString(undefined,{maximumFractionDigits:1})}</td><td>${((r.vn/r.vt-1)*100).toFixed(1)}%</td><td>${(r.sh*100).toFixed(1)}%</td><td><button data-u="${id}:${i}">View units</button></td></tr>`).join('')}<tr style="font-weight:700"><td></td><td>Total</td><td></td><td></td><td>${units}</td><td>${(tN/1e6).toLocaleString(undefined,{maximumFractionDigits:1})}</td><td>${(tV/1e6).toLocaleString(undefined,{maximumFractionDigits:1})}</td><td>${((tV/tN-1)*100).toFixed(1)}%</td><td>100%</td><td></td></tr></table></div>`+leg;return}
+ const cw=104,L=84,T=46,H=300,B=90,W=L+rows.length*cw+10,mx=Math.max(...rows.map(r=>r.vt))*1.12,y=x=>T+H-x/mx*H;const lab=(x)=>fn1(x);
+ let s=`<svg data-l="${L}" data-ax="${T+H}" width="${W}" height="${T+H+B}" font-size="11" font-family="inherit">`;
+ for(let i=0;i<5;i++){const val=mx*i/4;s+=`<line x1="${L}" x2="${W}" y1="${y(val)}" y2="${y(val)}" stroke="var(--line)"/><text x="${L-6}" y="${y(val)+4}" text-anchor="end" fill="var(--mute)">${fb(val)}</text>`}
+ s+=yrsLab(L,T);
+ rows.forEach((r,i)=>{const x=L+i*cw+cw/2;if(i%2==0)s+=`<rect x="${L+i*cw}" y="${T-40}" width="${cw}" height="${H+40}" fill="var(--band)"/>`;s+=yrsStrip(stripRow(r,PYM),x,T,104,0,r.p in (S.yrp||{}));
+  for(const [val,c,dx] of [[r.vt,'var(--nav)',-24],[r.vn,'var(--org)',24]]){const bx=x+dx,bh=T+H-y(val);s+=`<rect x="${bx-23}" y="${y(val)}" width="46" height="${bh}" fill="${c}" opacity=".9"/><text x="${bx}" y="${y(val)-5}" text-anchor="middle" font-weight="700" font-size="10" fill="${c}">${fb(val)}</text>`}
+  s+=`<rect x="${x-28}" y="${T+H-24}" width="56" height="17" rx="8.5" fill="var(--bg)" stroke="var(--nav)" stroke-width="1"/><text x="${x}" y="${T+H-12}" text-anchor="middle" font-weight="700" font-size="10" fill="var(--nav)">${r.n.toLocaleString()} ${r.n==1?'unit':'units'}</text>`;
+  const pl=wrapT(r.p,15,2),dl=wrapT(r.d,17,2),ty=T+H+18;
+  s+=`<text x="${x}" text-anchor="middle" font-weight="700" fill="var(--nav)">${pl.map((l,kk)=>`<tspan x="${x}" y="${ty+kk*13}">${esc(l)}</tspan>`).join('')}</text><text x="${x}" text-anchor="middle" font-size="10" fill="var(--nav)">${dl.map((l,kk)=>`<tspan x="${x}" y="${ty+pl.length*13+3+kk*12}">${esc(l)}</tspan>`).join('')}</text>`});
+ rows.forEach((r,i)=>{s+=`<rect class="hit" data-h="${id}:${i}" x="${L+i*cw}" y="${T-40}" width="${cw}" height="${H+40}" fill="transparent" style="cursor:pointer"/>`});
+ el.innerHTML=h+`<div class="sc">${s}</svg></div>`+leg}
+const planYrs=all=>{const m=new Map();if(S.yr==null&&!nOv())return null;for(const r of agg(planRows(all)))m.set(r.p,r.y);return m};
+const stripRow=(r,PYM)=>PYM?Object.assign({},r,{y:PYM.has(r.p)?PYM.get(r.p):null}):r;
+function chartBua(id='c3'){const el=document.getElementById(id),v=S.view.c3;window._XF[id]=XF;
+ const all=planRows(DATA.filter(pz)),kept=S.out?dropOut(all,iS):all,rows=agg(kept),sd=S.sort.c3[1];
+ const total=rows.reduce((a,r)=>a+r.bt,0),units=kept.length;rows.forEach(r=>{r.sh=total?r.bt/total:0});
+ rows.sort((a,b)=>sd*(b.bt-a.bt)||a.p.localeCompare(b.p));const PYM=planYrs(all);(window._R=window._R||{})[id]=rows;(window._K=window._K||{})[id]=kept;
+ const top=rows.slice().sort((a,b)=>b.bt-a.bt)[0];
+ let h=`<div class="ctl"><h2>Total BUA offered by project (sqm)${S.yr!=null||nOv()?' · '+(nOv()?'mixed plans':planName()):''}</h2>${sortCtl(id,false)}<button data-v="${id}:chart" class="${v=='chart'?'on':''}">Chart</button><button data-v="${id}:table" class="${v=='table'?'on':''}">Table</button></div>`;
+ if(!rows.length){el.innerHTML=h+'<p>No units match the filters.</p>';return}
+ h+=`<div class="tb"><div><b>${Math.round(total).toLocaleString()} sqm</b><span>Total BUA offered</span></div><div><b>${units.toLocaleString()}</b><span>Units</span></div><div><b>${rows.length.toLocaleString()}</b><span>${S.ph?'Project phases':'Projects'}</span></div><div><b>${units?Math.round(total/units).toLocaleString():0} sqm</b><span>Avg BUA per unit</span></div><div><b>${esc(top.p)} · ${(top.sh*100).toFixed(1)}%</b><span>Largest project</span></div></div>`;
+ const leg=`<div class="leg"><span>bar = total gross BUA of the units offered in each project · pill = number of units${S.yr!=null||nOv()?' · only units offering the '+planName()+' chosen above'+', priced at that plan':''}${S.out?' · outliers removed':''}${S.ph?' · phases separate':''}</span></div>`;
+ if(v=='table'){el.innerHTML=h+`<div class="sc" style="max-height:480px;overflow:auto"><table><tr><th>#</th><th>Project</th><th>Developer</th><th>Group</th><th>Units</th><th>Total BUA (sqm)</th><th>Share</th><th>Avg BUA / unit</th><th></th></tr>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.p}</td><td>${r.d}</td><td>${GL[GMAP.get(r.d)||0]}</td><td>${r.n}</td><td>${Math.round(r.bt).toLocaleString()}</td><td>${(r.sh*100).toFixed(1)}%</td><td>${r.bua==null?'–':Math.round(r.bua).toLocaleString()}</td><td><button data-u="${id}:${i}">View units</button></td></tr>`).join('')}<tr style="font-weight:700"><td></td><td>Total</td><td></td><td></td><td>${units}</td><td>${Math.round(total).toLocaleString()}</td><td>100%</td><td>${units?Math.round(total/units).toLocaleString():'–'}</td><td></td></tr></table></div>`+leg;return}
+ const cw=104,L=84,T=46,H=300,B=90,W=L+rows.length*cw+10,mx=Math.max(...rows.map(r=>r.bt))*1.12,y=x=>T+H-x/mx*H;
+ let s=`<svg data-l="${L}" data-ax="${T+H}" width="${W}" height="${T+H+B}" font-size="11" font-family="inherit">`;
+ for(let i=0;i<5;i++){const val=mx*i/4;s+=`<line x1="${L}" x2="${W}" y1="${y(val)}" y2="${y(val)}" stroke="var(--line)"/><text x="${L-6}" y="${y(val)+4}" text-anchor="end" fill="var(--mute)">${fa(val)}</text>`}
+ s+=yrsLab(L,T);
+ rows.forEach((r,i)=>{const x=L+i*cw+cw/2;if(i%2==0)s+=`<rect x="${L+i*cw}" y="${T-40}" width="${cw}" height="${H+40}" fill="var(--band)"/>`;s+=yrsStrip(stripRow(r,PYM),x,T,104,0,r.p in (S.yrp||{}));
+  {const bh=T+H-y(r.bt);s+=`<rect x="${x-26}" y="${y(r.bt)}" width="52" height="${bh}" fill="var(--nav)" opacity=".88"/><text x="${x}" y="${y(r.bt)-5}" text-anchor="middle" font-weight="700" font-size="10.5" fill="var(--nav)">${fa(r.bt)}</text>`}
+  s+=`<rect x="${x-28}" y="${T+H-24}" width="56" height="17" rx="8.5" fill="var(--bg)" stroke="var(--nav)" stroke-width="1"/><text x="${x}" y="${T+H-12}" text-anchor="middle" font-weight="700" font-size="10" fill="var(--nav)">${r.n.toLocaleString()} ${r.n==1?'unit':'units'}</text>`;
+  const pl=wrapT(r.p,15,2),dl=wrapT(r.d,17,2),ty=T+H+18;
+  s+=`<text x="${x}" text-anchor="middle" font-weight="700" fill="var(--nav)">${pl.map((l,k)=>`<tspan x="${x}" y="${ty+k*13}">${esc(l)}</tspan>`).join('')}</text><text x="${x}" text-anchor="middle" font-size="10" fill="var(--nav)">${dl.map((l,k)=>`<tspan x="${x}" y="${ty+pl.length*13+3+k*12}">${esc(l)}</tspan>`).join('')}</text>`});
+ rows.forEach((r,i)=>{s+=`<rect class="hit" data-h="${id}:${i}" x="${L+i*cw}" y="${T-40}" width="${cw}" height="${H+40}" fill="transparent" style="cursor:pointer"/>`});
+ el.innerHTML=h+`<div class="sc">${s}</svg></div>`+leg}
+
+/* ---- Unit type report: the charts once per unit type, plus a summary grid (projects x unit types) ---- */
+function utData(){const out=[];for(const [k,name,f] of UTC()){XF=f;const pre=DATA.filter(pz),all=planRows(pre),kept=S.out?dropOut(all,iS):all;XF=null;out.push({k,name,f,kept,rows:agg(kept)})}return out}
+function renderUT(){const box=document.getElementById('utr');document.querySelectorAll('#vsw button').forEach(b=>{const on=(b.dataset.vw==='ut')===!!S.ut;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});document.body.classList.toggle('ut',!!S.ut);if(!S.ut){box.innerHTML='';return}
+ const U=utData().filter(t=>t.kept.length),cols=U.map(t=>t.name);
+ if(!U.length){box.innerHTML='<div class="card"><p>None of the five unit types (Typical Apartment, Garden Apartment, Townhouse, Twinhouse, Villa) match the current filters.</p></div>';return}
+ // summary grid
+ const pm=new Map();U.forEach((t,ti)=>t.rows.forEach(r=>{let o=pm.get(r.p);if(!o)pm.set(r.p,o={p:r.p,d:r.d,c:{}});o.c[ti]=r}));
+ const prj=[...pm.values()].map(o=>{const v=Object.values(o.c);o.n=v.reduce((a,r)=>a+r.n,0);o.avg=v.reduce((a,r)=>a+r.nom*r.n,0)/o.n;return o}).sort((a,b)=>b.avg-a.avg);
+ window._UTG={U,prj};
+ const ovr=U.map(t=>{const n=t.kept.length;return {n,nom:t.kept.reduce((a,r)=>a+r[iS],0)/n,npv:t.kept.reduce((a,r)=>a+r[iS]*nf(r),0)/n,dp:t.kept.reduce((a,r)=>a+r[iP],0)/n,y:t.kept.reduce((a,r)=>a+r[iY],0)/n}});
+ const nAll=U.reduce((a,t)=>a+t.kept.length,0);
+ let h=`<div class="uth" style="margin-top:6px"><h2>Summary table</h2><span>${nAll.toLocaleString()} units · ${prj.length} ${S.ph?'project phases':'projects'} · ${U.length} unit types · add more unit types by picking them in the Property Type filter</span></div><div class="card" id="utg"><div class="ctl"><h2>Price per sqm by project and unit type (${D.cur})${S.yr!=null||nOv()?' · '+(nOv()?'mixed plans':planName()):''}</h2></div><div class="sc" style="max-height:560px;overflow:auto"><table class="utg"><tr><th rowspan="2">Project</th><th rowspan="2">Developer</th>${cols.map(c=>`<th colspan="3" class="tg">${esc(c)}</th>`).join('')}</tr><tr>${cols.map(()=>'<th>Nominal</th><th>NPV</th><th>Plan</th>').join('')}</tr>
+ ${prj.map(o=>`<tr><td><b>${esc(o.p)}</b></td><td>${esc(o.d)}</td>${U.map((t,ti)=>{const r=o.c[ti];return r?`<td class="v nm" title="${r.n} units">${fk(r.nom)}</td><td class="v np">${fk(r.npv)}</td><td class="pl" title="down payment · plan years">${(+r.dp.toFixed(1))}% · ${r.y>0?(+r.y.toFixed(1))+'y':'Cash'}</td>`:'<td class="e">–</td><td class="e">–</td><td class="e">–</td>'}).join('')}</tr>`).join('')}
+ <tr style="font-weight:700"><td>Overall average</td><td></td>${ovr.map(o=>`<td class="nm">${fk(o.nom)}</td><td class="np">${fk(o.npv)}</td><td class="pl">${(+o.dp.toFixed(1))}% · ${o.y>0?(+o.y.toFixed(1))+'y':'Cash'}</td>`).join('')}</tr><tr><td class="e">Units</td><td></td>${ovr.map(o=>`<td colspan="3" class="e" style="text-align:center">${o.n.toLocaleString()}</td>`).join('')}</tr></table></div>
+ <div class="leg"><span>Average price per sqm of each project's units of that type · NPV @ ${S.npv}% in orange · Plan = average down payment · plan years${S.yr!=null||nOv()?' of the '+(nOv()?'plans':planName())+' chosen in the charts':''} · sorted by the project's unit-weighted nominal average${S.out?' · outliers removed':''}${S.ph?' · phases separate':''} · hover a value for its unit count</span></div></div>`;
+ for(const t of U){const n=t.kept.length,av=f=>t.kept.reduce((a,r)=>a+f(r),0)/n;
+  h+=`<div class="uth"><h2>${esc(t.name)}</h2><span>${n.toLocaleString()} units · ${t.rows.length} ${S.ph?'project phases':'projects'}</span></div>
+  <div class="kpis">${[[fk(av(r=>r[iS]))+' <small>EGP</small>','Avg Price per Sqm · Nominal','var(--nav)'],[fk(av(r=>r[iS]*nf(r)))+' <small>EGP</small>','Avg Price per Sqm · NPV @ '+S.npv+'%','var(--org)'],[(av(r=>r[iT])/1e6).toFixed(1)+' <small>'+D.cur+' mn</small>','Avg Ticket Price'],[av(r=>r[iP]).toFixed(1)+'% · '+av(r=>r[iY]).toFixed(1)+' <small>yrs</small>','Avg Payment Plan'],[new Set(t.kept.map(r=>r[ci('Developer Name')])).size,'Developers'],[t.rows.length,S.ph?'Project phases':'Projects']].map(([a,b,c])=>`<div class="kpi"><b${c?` style="color:${c}"`:''}>${a}</b><span>${b}</span></div>`).join('')}</div>
+  <div class="card" id="c1_${t.k}"></div><div class="card" id="c2_${t.k}"></div><div class="card" id="cp_${t.k}"></div><div class="card" id="c3_${t.k}"></div><div class="card" id="c4_${t.k}"></div>`}
+ box.innerHTML=h;
+ for(const t of U){XF=t.f;chart('c1_'+t.k,'s',t.name+' · average price per sqm by project ('+D.cur+')',fk,fk,true);chart('c2_'+t.k,'t',t.name+' · average ticket price by project ('+D.cur+' mn)',fn1,fn1,true);chartBua('c3_'+t.k);chartVal('c4_'+t.k);chartPlan('cp_'+t.k);XF=null}
+ for(const t of U){for(const c of ['c3','c4','cp']){const h2=document.querySelector('#'+c+'_'+t.k+' h2');if(h2)h2.textContent=t.name+' · '+h2.textContent}}}
+function exportUT(){const G=window._UTG;if(!G){flash('Nothing to export');return}const {U,prj}=G,sheets=[];
+ const head=[{v:'Project',s:4},{v:'Developer',s:4},...U.flatMap(t=>[{v:t.name+' nominal',s:4},{v:t.name+' NPV',s:4},{v:t.name+' down payment %',s:4},{v:t.name+' plan years',s:4},{v:t.name+' units',s:4}])];
+ const body=prj.map(o=>[{v:o.p},{v:o.d},...U.flatMap((t,ti)=>{const r=o.c[ti];return r?[{v:Math.round(r.nom),s:2},{v:Math.round(r.npv),s:2},{v:+r.dp.toFixed(1)},{v:+r.y.toFixed(1)},{v:r.n}]:[{v:null},{v:null},{v:null},{v:null},{v:null}]})]);
+ sheets.push({name:'Summary',rows:[[{v:'Market Scan',s:1},{v:D.district}],[{v:'Metric',s:1},{v:'Average price per sqm ('+D.cur+'), nominal and NPV at '+S.npv+'%'}],[{v:'Settings',s:1},{v:'Outliers removed (±2σ): '+(S.out?'yes':'no')+' · Phases: '+(S.ph?'separate':'combined')+(PY.length?' · Installment years: '+planDesc():'')}],[],head,...body],widths:[30,30,...U.flatMap(()=>[16,14,12,10,10])]});
+ for(const t of U){const r1=window._R['c1_'+t.k],k1=window._K['c1_'+t.k],r2=window._R['c2_'+t.k],k2=window._K['c2_'+t.k];if(!r1||!r1.length)continue;
+  const sel='Unit type: '+t.name;const rows=[[{v:'Price per sqm',s:1}],...mkSheet('c1',k1,r1,'nominal','nom',sel),[],...mkSheet('c1',k1,r1,'NPV at '+S.npv+'%','npv',sel),[],[{v:'Ticket price',s:1}],...mkSheet('c2',k2,r2,'nominal','tnom',sel),[],...mkSheet('c2',k2,r2,'NPV at '+S.npv+'%','tnpv',sel)];
+  sheets.push({name:t.name.slice(0,31),rows,widths:XW})}
+ saveFile('market-scan-'+D.district.replace(/\W+/g,'-').toLowerCase()+'-by-unit-type.xlsx',makeXlsx(sheets),XMIME);flash('Excel export ready')}
+/* ---- Phase picker on the x axis: one per project, shared by every chart (like the plan-years picker) ---- */
+function phaseSel(id){if(S.ph)return;const el=document.getElementById(id);if(!el)return;const sc=el.querySelector('.sc'),svg=sc&&sc.querySelector('svg');const rows=(window._R||{})[id];if(!svg||!rows||!svg.dataset.ax)return;
+ const L=+svg.dataset.l,ax=+svg.dataset.ax,cw=104,xf=window._XF[id],cnt=new Map();
+ for(const r of DATA){if(!pzs(r)||(xf&&!xf(r)))continue;const b=baseOf(r),h=phOf(r)||'(no phase)';let m=cnt.get(b);if(!m)cnt.set(b,m=new Map());m.set(h,(m.get(h)||0)+1)}
+ window._PHO=window._PHO||{};sc.classList.add('yp');let h='';
+ rows.forEach((r,i)=>{const m=cnt.get(r.base);if(!m||m.size<2)return;window._PHO[r.base]=[...m].sort((a,b)=>a[0].localeCompare(b[0],undefined,{numeric:true}));const cur=phList(r.base);
+  const lab=!cur.length?'All phases':cur.length==1?cur[0]:cur.length+' phases';
+  h+=`<button type="button" data-phb="${esc(r.base)}" data-cid="${id}" class="phs${cur.length?' on':''}" style="left:${L+i*cw+6}px;top:${ax+62}px;width:${cw-12}px" title="Pick one or more phases of ${esc(r.base)}">${esc(lab)} ▾</button>`});
+ sc.insertAdjacentHTML('beforeend',h);
+ const picks=Object.entries(S.php||{}).map(([p,f])=>[p,Array.isArray(f)?f:[f]]).filter(x=>x[1].length);const leg=el.querySelector('.leg');if(picks.length&&leg)leg.insertAdjacentHTML('beforeend',`<span><b style="color:var(--org)">Phases picked:</b> ${picks.map(([p,f])=>esc(p)+' → '+f.map(esc).join(', ')).join('; ')}</span>`)}
+// checklist popover for the phase picker
+let PHO=null;
+function phOpen(btn){const base=btn.dataset.phb,opts=(window._PHO||{})[base]||[],cur=phList(base);PHO={base,cid:btn.dataset.cid};
+ let pop=document.getElementById('phpop');if(!pop){pop=document.createElement('div');pop.id='phpop';document.body.appendChild(pop)}
+ pop.innerHTML=`<div class="phh">${esc(base)}</div><div class="phl"><a data-pha="all">Select all</a><a data-pha="none">All phases</a></div><div class="pho">${opts.map(([p,n])=>`<label><input type="checkbox" data-phc value="${esc(p)}" ${cur.includes(p)?'checked':''}><span>${esc(p)}</span><em>${n}</em></label>`).join('')}</div>`;
+ const b=btn.getBoundingClientRect();pop.style.display='block';pop.style.left=Math.min(b.left,innerWidth-250)+'px';const top=b.bottom+4;pop.style.top=(top+pop.offsetHeight>innerHeight?Math.max(8,b.top-4-pop.offsetHeight):top)+'px'}
+function phClose(){PHO=null;const p=document.getElementById('phpop');if(p)p.style.display='none'}
+function phApply(list){const {base,cid}=PHO,sc=document.getElementById('phpop').querySelector('.pho').scrollTop;S.php=S.php||{};if(list.length)S.php[base]=list;else delete S.php[base];render();
+ const btn=document.querySelector(`#${cid} button[data-phb="${CSS.escape(base)}"]`)||document.querySelector(`button[data-phb="${CSS.escape(base)}"]`);if(btn){phOpen(btn);document.getElementById('phpop').querySelector('.pho').scrollTop=sc}else phClose()}
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-phb]');if(b){e.stopPropagation();if(PHO&&PHO.base===b.dataset.phb&&PHO.cid===b.dataset.cid)phClose();else phOpen(b);return}
+ const pop=e.target.closest('#phpop');if(pop){const a=e.target.closest('[data-pha]');if(a)phApply(a.dataset.pha==='all'?((window._PHO||{})[PHO.base]||[]).map(x=>x[0]):[]);return}
+ if(PHO)phClose()},true);
+document.addEventListener('change',e=>{if(e.target.matches('#phpop input[data-phc]')){e.stopPropagation();phApply([...document.querySelectorAll('#phpop input[data-phc]:checked')].map(x=>x.value))}},true);
+function phaseSelAll(){document.querySelectorAll('#main .card[id^="c"]').forEach(c=>phaseSel(c.id))}
+/* ---- Charts menu at the top: pick which chart boxes are shown (hidden ones are also left out of the PDF) ---- */
+const visKey=id=>id==='utg'?'utg':bid(id);
+const CHARTS=[['c1','Price per sqm'],['c2','Ticket price'],['cp','Payment plans'],['c3','Total BUA'],['c4','Total value'],['utg','Summary table',1]];
+function visAll(){S.hid=S.hid||{};
+ document.querySelectorAll('#main .card[id]').forEach(c=>{const k=visKey(c.id);if(CHARTS.some(x=>x[0]===k))c.classList.toggle('hid',!!S.hid[k])});
+ const list=CHARTS.filter(x=>!x[2]||S.ut),on=list.filter(x=>!S.hid[x[0]]).length;
+ const b=document.getElementById('chm');if(b)b.querySelector('b').textContent=on===list.length?'All':on+' of '+list.length;
+ const pop=document.getElementById('chmPop');if(pop)pop.innerHTML=list.map(([k,l])=>`<label><input type="checkbox" data-vis="${k}" ${S.hid[k]?'':'checked'}> ${l}</label>`).join('')+`<div class="chl"><a data-visall>Show all</a></div>`}
+document.addEventListener('change',e=>{const t=e.target;if(!t.matches('select[data-cps]'))return;e.stopPropagation();const [k,d]=t.value.split(':');S.sort.cp=[k,+d];render()},true);
+document.addEventListener('change',e=>{const t=e.target;if(!t.matches('input[data-vis]'))return;e.stopPropagation();S.hid=S.hid||{};const k=t.dataset.vis;if(t.checked)delete S.hid[k];else S.hid[k]=true;visAll()},true);
+document.addEventListener('click',e=>{const w=document.getElementById('chmW');if(!w)return;
+ if(e.target.closest('#chm')){e.stopPropagation();w.classList.toggle('open');return}
+ if(e.target.closest('[data-visall]')){e.stopPropagation();S.hid={};visAll();return}
+ if(e.target.closest('#chmPop')){e.stopPropagation();return}
+ w.classList.remove('open')},true);
+function render(){const rows=S.out?dropOut(DATA.filter(pz),iS):DATA.filter(pz);const pr=agg(rows);
+ const avg=f=>rows.length?rows.reduce((a,r)=>a+f(r),0)/rows.length:0,an=avg(r=>r[iS]),ap=avg(r=>r[iS]*nf(r));
+ document.getElementById('ttl').textContent='Market Scan — '+D.district;
+ document.getElementById('kpis').innerHTML=[[rows.length?fk(an)+' <small>EGP</small>':'-','Avg Price per Sqm · Nominal','var(--nav)'],[rows.length?fk(ap)+' <small>EGP</small>':'-','Avg Price per Sqm · NPV @ '+S.npv+'%','var(--org)'],[rows.length?(avg(r=>r[iT])/1e6).toFixed(1)+' <small>'+D.cur+' mn</small>':'-','Avg Ticket Price'],[rows.length?avg(r=>r[iP]).toFixed(1)+'% · '+avg(r=>r[iY]).toFixed(1)+' <small>yrs</small>':'-','Avg Payment Plan'],[new Set(rows.map(r=>r[ci('Developer Name')])).size,'Developers'],[pr.length,S.ph?'Project phases':'Projects']].map(([a,b,c])=>`<div class="kpi"><b${c?` style="color:${c}"`:''}>${a}</b><span>${b}</span></div>`).join('');
+ const ch=[];for(const c in S.sel){if(c==='0'&&D.cols[0]==='Districts'&&D.district!=='All'&&S.sel[c].size===D.dict.Districts.length)continue;for(const i of S.sel[c])ch.push([c==='grp'?'Group: '+GL[i]:(D.dict[D.cols[+c]][i]||'(blank)'),()=>S.sel[c].delete(i)])}
+ for(const k in S.rng)for(const i of S.rng[k])ch.push([BLAB[k].split(' (')[0]+' '+blab(k,BANDS[k][i]),()=>S.rng[k].splice(S.rng[k].indexOf(i),1)]);
+ window._ch=ch;document.getElementById('chips').innerHTML=ch.map((c,i)=>`<span class="chip" data-x="${i}">${c[0]}</span>`).join('');
+ document.getElementById('app').classList.toggle('hide',S.hide);if(typeof drawBar==='function')drawBar();
+ if(S.theme)document.documentElement.dataset.theme=S.theme;
+ sidebar();chart('c1','s','Average price per sqm by project ('+D.cur+')',fk,fk,true);chart('c2','t','Average ticket price by project ('+D.cur+' mn)',fn1,fn1,true);chartPlan();chartBua();chartVal();renderUT();phaseSelAll();visAll()}
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.c!==undefined){const s=S.sel[t.dataset.c]||(S.sel[t.dataset.c]=new Set());t.checked?s.add(+t.dataset.i):s.delete(+t.dataset.i)}
+ else if(t.dataset.r){const a=S.rng[t.dataset.r],i=+t.dataset.i;t.checked?a.push(i):a.splice(a.indexOf(i),1)}
+ else if(t.dataset.npv!==undefined)S.npv=Math.max(0,+t.value||0);
+ else if(t.dataset.yr!==undefined){S.yr=t.value===''?null:+t.value;S.yrp={}}
+ else if(t.dataset.yp!==undefined){const[a,b]=t.dataset.yp.split(':'),r=(window._R[a]||[])[+b];if(!r)return;const v=t.value===''?null:+t.value;if(v===S.yr)delete S.yrp[r.p];else S.yrp[r.p]=v}
+ else if(t.dataset.sk)S.sort[t.dataset.sk][0]=t.value;else if(t.dataset.sd)S.sort[t.dataset.sd][1]=+t.value;else return;render()});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.q!==undefined){S.q[t.dataset.q]=t.value;const p=t.selectionStart;sidebar();const n=document.querySelector(`[data-q="${t.dataset.q}"]`);n.focus();n.setSelectionRange(p,p)}});
+document.addEventListener('click',e=>{const t=e.target.closest('button,.chip');if(!t)return;
+ if(t.dataset.all!==undefined){const i=+t.dataset.all,q=(S.q[i]||'').toLowerCase();const s=S.sel[i]||(S.sel[i]=new Set());D.dict[D.cols[i]].forEach((v,j)=>{if(v.toLowerCase().includes(q))s.add(j)})}
+ else if(t.dataset.clr!==undefined)S.sel[t.dataset.clr]=new Set();
+ else if(t.dataset.sb){const[a,b]=t.dataset.sb.split(':');S.sort[bid(a)][0]=b}
+ else if(t.dataset.sdb){const[a,b]=t.dataset.sdb.split(':');S.sort[bid(a)][1]=+b}
+ else if(t.dataset.m){const[a,b]=t.dataset.m.split(':');S.mode[bid(a)]=b}
+ else if(t.dataset.v){const[a,b]=t.dataset.v.split(':');S.view[bid(a)]=b}
+ else if(t.dataset.vw!==undefined){S.ut=t.dataset.vw==='ut';window.scrollTo(0,0)}
+ else if(t.dataset.utx!==undefined){exportUT();return}
+ else if(t.dataset.x!==undefined)window._ch[+t.dataset.x][1]();
+ else if(t.dataset.out!==undefined)S.out=!S.out;
+ else if(t.dataset.ph!==undefined)S.ph=!S.ph;
+ else if(t.dataset.avg!==undefined)S.avg=!S.avg;
+ else if(t.id=='tg')S.hide=!S.hide;
+ else if(t.id=='th')S.theme=(document.documentElement.dataset.theme=='dark'||(!S.theme&&matchMedia('(prefers-color-scheme:dark)').matches))?'light':'dark';
+ else if((t.id=='rs'||t.id=='rs2')){const o=JSON.parse(SNAP);S.sel=Object.fromEntries(Object.entries(o.sel).map(([k,v])=>[k,new Set(v)]));S.rng=o.rng;S.out=!!o.out;S.ph=!!o.ph;S.avg=o.avg!==false;S.npv=o.npv;S.sort=Object.assign({cp:['y',1]},o.sort);S.mode=Object.assign({c1:'line',c2:'line'},o.mode||{});S.view=Object.assign({cp:'chart'},o.view);S.yr=o.yr==null?null:o.yr;S.yrp=o.yrp||{};S.php=o.php||{};S.ut=!!o.ut;S.hid=o.hid||{}}
+ else if(t.id=='sv'){const el=document.getElementById('init');const keep=el.textContent;el.textContent=JSON.stringify(ser());
+  const html='<!doctype html>\n'+document.documentElement.outerHTML;el.textContent=keep;
+  const fn='market-scan-'+D.district.replace(/\W+/g,'-').toLowerCase()+'-filtered.html';
+  (async()=>{let dl=null;try{dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(_){}
+   if(dl){try{await dl.save({filename:fn,data:html})}catch(_){}return}
+   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download=fn;document.body.appendChild(a);a.click();a.remove()})();return}
+ else return;render()});
+
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+D.rows.forEach((r,i)=>{r.ix=i});
+const tip=document.getElementById('tip');let tipT=null,cur=null;
+const hideTip=()=>{tip.style.display='none'};const later=()=>{clearTimeout(tipT);tipT=setTimeout(hideTip,300)};
+function showTip(ref,e){const[id,i]=ref.split(':'),r=window._R[id][+i];if(!r)return;clearTimeout(tipT);cur=ref;
+ tip.innerHTML=bid(id)==='c4'?`<h3>${esc(r.p)}</h3><div class="sub">${esc(r.d)}${GMAP.get(r.d)?` · <b>${GL[GMAP.get(r.d)]}</b>`:''}</div><dl><dt>Units</dt><dd>${r.n}</dd><dt>Total value (nominal)</dt><dd>${fv(r.vt)}</dd><dt>Total value (NPV @ ${S.npv}%)</dt><dd>${fv(r.vn)}</dd><dt>NPV vs nominal</dt><dd>${((r.vn/r.vt-1)*100).toFixed(1)}%</dd><dt>Share of total value</dt><dd>${(r.sh*100).toFixed(1)}%</dd><dt>Avg ticket (nominal)</dt><dd>${fm(r.tnom)}</dd><dt>Plan years (avg)</dt><dd>${r.y.toFixed(1)}</dd><dt>Down payment (avg)</dt><dd>${r.dp.toFixed(1)}%</dd><dt>Total BUA</dt><dd>${Math.round(r.bt).toLocaleString()} sqm</dd></dl><button data-u="${ref}">View units</button>`:bid(id)==='c3'?`<h3>${esc(r.p)}</h3><div class="sub">${esc(r.d)}${GMAP.get(r.d)?` · <b>${GL[GMAP.get(r.d)]}</b>`:''}</div><dl><dt>Units</dt><dd>${r.n}</dd><dt>Total BUA</dt><dd>${Math.round(r.bt).toLocaleString()} sqm</dd><dt>Share of total BUA</dt><dd>${(r.sh*100).toFixed(1)}%</dd><dt>Avg BUA per unit</dt><dd>${r.bua==null?'–':Math.round(r.bua).toLocaleString()+' sqm'}</dd><dt>Plan years (avg)</dt><dd>${r.y.toFixed(1)}</dd><dt>Down payment (avg)</dt><dd>${r.dp.toFixed(1)}%</dd><dt>Nominal / sqm (avg)</dt><dd>${fi(r.nom)}</dd><dt>NPV / sqm (avg)</dt><dd>${fi(r.npv)}</dd><dt>Ticket nominal (avg)</dt><dd>${fm(r.tnom)}</dd></dl><button data-u="${ref}">View units</button>`:`<h3>${esc(r.p)}</h3><div class="sub">${esc(r.d)}${GMAP.get(r.d)?` · <b>${GL[GMAP.get(r.d)]}</b>`:''}</div><dl><dt>Units</dt><dd>${r.n}</dd>${S.out?`<dt>Outliers removed (±2σ)</dt><dd>${r.rm}</dd>`:''}<dt>Plan years (avg)</dt><dd>${r.y.toFixed(1)}</dd><dt>Down payment (avg)</dt><dd>${r.dp.toFixed(1)}%</dd><dt>Nominal / sqm (avg)</dt><dd>${fi(r.nom)}</dd><dt>&nbsp;&nbsp;min – max</dt><dd>${fk(r.nomMin)} – ${fk(r.nomMax)}</dd><dt>NPV / sqm (avg)</dt><dd>${fi(r.npv)}</dd><dt>&nbsp;&nbsp;min – max</dt><dd>${fk(r.npvMin)} – ${fk(r.npvMax)}</dd><dt>Ticket nominal (avg)</dt><dd>${fm(r.tnom)}</dd><dt>&nbsp;&nbsp;min – max</dt><dd>${fm(r.tnomMin)} – ${fm(r.tnomMax)}</dd><dt>Ticket NPV (avg)</dt><dd>${fm(r.tnpv)}</dd><dt>&nbsp;&nbsp;min – max</dt><dd>${fm(r.tnpvMin)} – ${fm(r.tnpvMax)}</dd></dl><button data-u="${ref}">View units</button>`;
+ tip.style.display='block';const w=tip.offsetWidth,h=tip.offsetHeight;
+ tip.style.left=Math.max(8,Math.min(e.clientX+6,innerWidth-w-8))+'px';tip.style.top=Math.max(8,Math.min(e.clientY+6,innerHeight-h-8))+'px'}
+document.addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest('.hit');if(t&&(t.dataset.h!==cur||tip.style.display=='none'))showTip(t.dataset.h,e)});
+document.addEventListener('mouseout',e=>{if(e.target.closest&&e.target.closest('.hit'))later()});
+tip.addEventListener('mouseenter',()=>clearTimeout(tipT));tip.addEventListener('mouseleave',later);
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.hit');if(t)showTip(t.dataset.h,e);else if(!e.target.closest('#tip'))hideTip();
+ const u=e.target.closest&&e.target.closest('[data-u]');if(u){hideTip();openUnits(u.dataset.u)}});
+const UC=[['Listing code',(r,x)=>x[0],0,'l'],['Project',(r)=>D.dict['Project Name'][r[ci('Project Name')]],0,'l'],['Phase',(r,x)=>x[1]&&x[1]!='-'?x[1]:'–',0,'l'],['Sub-phase',(r,x)=>x[2]&&x[2]!='-'?x[2]:'–',0,'l'],
+ ['BUA (sqm)',(r)=>r[iB]<0?null:r[iB],1],['Plot area (sqm)',(r,x)=>{const v=parseFloat(String(x[3]).replace(/,/g,''));return isNaN(v)?null:v},1],
+ ['Unit position',(r)=>{const i=ci('Unit Position');return i<0?'–':(D.dict['Unit Position'][r[i]]||'–')},0,'l'],['Price ('+D.cur+')',(r)=>r[iT],1],['Price / sqm ('+D.cur+')',(r)=>r[iB]>0?r[iT]/r[iB]:null,1],
+ ['Payment plan',(r)=>r[iP]*100+r[iY],1,'',(r)=>`${+r[iP].toFixed(1)}% DP · ${+r[iY].toFixed(1)} yrs`],['Delivery type',(r)=>{const i=ci('Delivery Type');return i<0?'–':(D.dict['Delivery Type'][r[i]]||'–')},0,'l']];
+let UST={ref:null,k:7,dir:-1};
+function openUnits(ref){if(ref)UST.ref=ref;const[id,i]=UST.ref.split(':'),pr=window._R[id][+i];if(!pr)return;
+ const xf=window._XF[id];const list=[];D.rows.forEach(r=>{if(labelOf(r)===pr.p&&pzs(r)&&phOk(r)&&(!xf||xf(r)))list.push(r)});
+ const nAll=list.length;if(S.out){const k=dropOut(list,bid(id)=='c1'||bid(id)=='c3'?iS:iT);list.length=0;k.forEach(r=>list.push(r))}
+ const val=(r,c)=>c[1](r,D.extra[r.ix]);const c=UC[UST.k];
+ list.sort((a,b)=>{const x=val(a,c),y=val(b,c);if(x==null)return 1;if(y==null)return -1;return UST.dir*(c[2]?x-y:String(x).localeCompare(String(y),undefined,{numeric:true}))});
+ const cell=(r,c)=>{const v=val(r,c);if(c[4])return c[4](r);if(v==null)return '–';return c[2]?(c[0].startsWith('Price')?fi(v):v.toLocaleString()):esc(v)};
+ document.getElementById('dr').innerHTML=`<header><div><h2>${esc(pr.p)} — ${list.length} units</h2><div class="sub">${esc(pr.d)} · avg nominal ${fi(pr.nom)} / sqm · avg NPV ${fi(pr.npv)} / sqm · listing reflects the current filters${S.out?` · ${nAll-list.length} outliers removed (±2σ)`:''}</div></div><button data-close>Close ✕</button></header>
+ <div class="tb"><table><tr>${UC.map((c,k)=>`<th class="${c[3]||''} ${k==UST.k?'s '+(UST.dir>0?'a':''):''}" data-us="${k}">${c[0]}</th>`).join('')}</tr>${list.map(r=>`<tr>${UC.map(c=>`<td class="${c[3]||''}">${cell(r,c)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+ document.getElementById('dr').style.display='flex';document.getElementById('ov').style.display='block'}
+const closeUnits=()=>{document.getElementById('dr').style.display='none';document.getElementById('ov').style.display='none'};
+document.addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target.id=='ov')closeUnits();const h=e.target.closest('[data-us]');if(h){const k=+h.dataset.us;UST.dir=UST.k==k?-UST.dir:(UC[k][2]?-1:1);UST.k=k;openUnits()}});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){closeUnits();hideTip()}});
+
+let W=null,GQ='',GST='';const gm=document.getElementById('gm');
+const allDev=()=>{const c=new Map();for(const r of D.rows){const n=D.dict['Developer Name'][r[DEVC]];c.set(n,(c.get(n)||0)+1)}return [...c].sort((a,b)=>a[0].localeCompare(b[0]))};
+function drawGM(){const q=GQ.toLowerCase(),L=allDev().filter(([n])=>n.toLowerCase().includes(q));let np=0,ns=0,ng=0;allDev().forEach(([n])=>{const g=W.get(n)||0;if(g==1)np++;if(g==2)ns++;if(g==3)ng++});
+ gm.innerHTML=`<header><h2>Developer Groups</h2><div class="sub">Assign each developer to Prime, Sub-prime or Government. The grouping is saved and stays until you change it.</div></header>
+ <div class="bar"><input type="search" id="gq" placeholder="Search developers" value="${esc(GQ)}"><span style="color:var(--mute);font-size:12px">All shown:</span><div class="seg"><button class="p" data-gall="1">Prime</button><button class="s" data-gall="2">Sub-prime</button><button class="g" data-gall="3">Government</button><button class="n" data-gall="0">None</button></div></div>
+ <div class="lst">${L.map(([n,c])=>{const g=W.get(n)||0;return `<div class="gr"><span class="nm" title="${esc(n)}">${esc(n)} <small>${c} units</small></span><div class="seg"><button class="p ${g==1?'on':''}" data-g="1" data-n="${esc(n)}">Prime</button><button class="s ${g==2?'on':''}" data-g="2" data-n="${esc(n)}">Sub-prime</button><button class="g ${g==3?'on':''}" data-g="3" data-n="${esc(n)}">Government</button><button class="n ${g==0?'on':''}" data-g="0" data-n="${esc(n)}">None</button></div></div>`}).join('')||'<p style="color:var(--mute)">No developers match.</p>'}</div>
+ <footer><span class="st">${np} Prime · ${ns} Sub-prime · ${ng} Government ${GST?'· '+esc(GST):''}</span><button data-gx>Cancel</button><button class="on" data-gs>Save grouping</button></footer>`;
+ const i=document.getElementById('gq');if(window._gf){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
+function openGM(){W=new Map(GMAP);GQ='';GST='';window._gf=0;drawGM();gm.style.display='flex';document.getElementById('ov').style.display='block';document.getElementById('ov').dataset.gm=1}
+function closeGM(){gm.style.display='none';if(document.getElementById('ov').dataset.gm){document.getElementById('ov').style.display='none';delete document.getElementById('ov').dataset.gm}}
+const LSK='market-scan-developer-groups';
+async function loadGroups(){let got=null,src='',note='';
+ try{const db=window.claude&&window.claude.use?await window.claude.use('db'):null;
+  if(db){const s=await db.doc('config/developer-groups').get();if(s.exists){got=s.data();src='saved on the page'}else note='nothing saved on the page yet'}else note='page storage not available here'}catch(x){note='page storage error'+(x&&x.code?' ('+x.code+')':'')}
+ if(!got){try{const v=localStorage.getItem(LSK);if(v){got=JSON.parse(v);src='saved in this browser'}}catch(_){}}
+ if(!got&&D.defaults){got=D.defaults;src='built-in copy from when this file was made'}
+ if(got&&(got.prime||got.sub||got.government)){setGroups(got.prime,got.sub,got.government);GSRC='Groups: '+src}else GSRC='Groups: none loaded'+(note?' ('+note+')':'');
+ render()}
+let GSRC='';
+async function saveGroups(){const prime=[],sub=[],gov=[];
+ // keep stored developers that are not in this dataset
+ W.forEach((g,n)=>{if(g==1)prime.push(n);if(g==2)sub.push(n);if(g==3)gov.push(n)});
+ const inData=new Set(D.dict['Developer Name']);let old=null;
+ try{const db=window.claude&&window.claude.use?await window.claude.use('db'):null;if(db){const s=await db.doc('config/developer-groups').get();if(s.exists)old=s.data()}}catch(_){}
+ if(!old){try{old=JSON.parse(localStorage.getItem(LSK)||'null')}catch(_){}}
+ if(old){(old.prime||[]).forEach(n=>{if(!inData.has(n)&&!W.has(n))prime.push(n)});(old.sub||[]).forEach(n=>{if(!inData.has(n)&&!W.has(n))sub.push(n)});(old.government||[]).forEach(n=>{if(!inData.has(n)&&!W.has(n))gov.push(n)})}
+ const data={prime,sub,government:gov};let where='';
+ try{const db=window.claude&&window.claude.use?await window.claude.use('db'):null;if(db){await db.doc('config/developer-groups').set(data);where='saved to this page'}}catch(_){}
+ try{localStorage.setItem(LSK,JSON.stringify(data));if(!where)where='saved in this browser'}catch(_){}
+ if(!where){GST='Could not save. The grouping applies until you close the tool.'}
+ GSRC='Groups: '+(where||'applied, not saved');setGroups(prime,sub,gov);render();GST=where?'':GST;return where}
+document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
+ if(t.id=='dg'){openGM();return}
+ if(!W)return;
+ if(t.dataset.g!==undefined){const g=+t.dataset.g;g?W.set(t.dataset.n,g):W.delete(t.dataset.n);drawGM()}
+ else if(t.dataset.gall!==undefined){const g=+t.dataset.gall,q=GQ.toLowerCase();allDev().forEach(([n])=>{if(n.toLowerCase().includes(q))g?W.set(n,g):W.delete(n)});drawGM()}
+ else if('gx' in t.dataset){closeGM()}
+ else if('gs' in t.dataset){const w=await saveGroups();closeGM();flash(w?'Grouping '+w:'Grouping applied, not saved')}});
+document.addEventListener('input',e=>{if(e.target.id=='gq'){GQ=e.target.value;window._gf=1;drawGM()}});
+document.addEventListener('keydown',e=>{if(e.key=='Escape')closeGM()});
+document.getElementById('ov').addEventListener('click',()=>{if(gm.style.display=='flex')closeGM()});
+function flash(m){let f=document.getElementById('fl');if(!f){f=document.createElement('div');f.id='fl';f.style.cssText='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--nav);color:#fff;padding:8px 14px;border-radius:8px;z-index:60;font-size:13px';document.body.appendChild(f)}f.textContent=m;f.style.display='block';clearTimeout(f._t);f._t=setTimeout(()=>f.style.display='none',2500)}
+
+/* ---- Excel export: minimal .xlsx writer (stored zip, inline strings), works offline ---- */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=~0;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return ~c>>>0};
+function zip(files){const te=new TextEncoder(),parts=[],cd=[];let off=0;
+ const u16=v=>[v&255,v>>8&255],u32=v=>[v&255,v>>8&255,v>>16&255,v>>>24&255];
+ for(const [name,txt] of files){const nb=te.encode(name),db=te.encode(txt),c=crc32(db);
+  const lh=[0x50,0x4b,3,4,...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(db.length),...u32(db.length),...u16(nb.length),...u16(0)];
+  parts.push(new Uint8Array(lh),nb,db);
+  cd.push(new Uint8Array([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(db.length),...u32(db.length),...u16(nb.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nb);
+  off+=lh.length+nb.length+db.length}
+ let cs=0;for(const x of cd)cs+=x.length;
+ const end=new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...u16(files.length),...u16(files.length),...u32(cs),...u32(off),0,0]);
+ const all=[...parts,...cd,end];let n=0;for(const x of all)n+=x.length;const out=new Uint8Array(n);let p=0;for(const x of all){out.set(x,p);p+=x.length}return out}
+const xe=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'');
+const colL=i=>String.fromCharCode(65+i);
+function sheetXml(rows,widths){let x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols>'+widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')+'</cols><sheetData>';
+ rows.forEach((row,ri)=>{x+=`<row r="${ri+1}">`;row.forEach((c,ci2)=>{if(c==null)return;const ref=colL(ci2)+(ri+1);if(c.v==null||c.v===''){if(c.s)x+=`<c r="${ref}" s="${c.s}"/>`;return}
+  if(typeof c.v==='number')x+=`<c r="${ref}" s="${c.s||0}"><v>${c.v}</v></c>`;else x+=`<c r="${ref}" t="inlineStr" s="${c.s||0}"><is><t xml:space="preserve">${xe(c.v)}</t></is></c>`});x+='</row>'});
+ return x+'</sheetData></worksheet>'}
+const STYLES='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.0"/></numFmts><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF001E61"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top style="thin"><color auto="1"/></top><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="8"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="2" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="3" fontId="1" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1"/><xf numFmtId="164" fontId="1" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+function makeXlsx(sheets){const W='http://schemas.openxmlformats.org/';const files=[
+ ['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')+'</Types>'],
+ ['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="'+W+'package/2006/relationships"><Relationship Id="rId1" Type="'+W+'officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+ ['xl/workbook.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="'+W+'spreadsheetml/2006/main" xmlns:r="'+W+'officeDocument/2006/relationships"><sheets>'+sheets.map((s,i)=>`<sheet name="${xe(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')+'</sheets></workbook>'],
+ ['xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="'+W+'package/2006/relationships">'+sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="${W}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')+`<Relationship Id="rId${sheets.length+1}" Type="${W}officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+ ['xl/styles.xml',STYLES],...sheets.map((s,i)=>['xl/worksheets/sheet'+(i+1)+'.xml',sheetXml(s.rows,s.widths)])];
+ return zip(files)}
+async function saveFile(fn,bytes,mime){let dl=null;try{dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(_){}
+ if(dl){try{await dl.save({filename:fn,data:bytes})}catch(_){}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:mime}));a.download=fn;document.body.appendChild(a);a.click();a.remove()}
+const sortedRows=(id,kept)=>{const rows=agg(kept),[sk,sd]=S.sort[id],nk=id=='c1'?'nom':'tnom',pk=id=='c1'?'npv':'tnpv',sf=sk=='nom'?nk:pk;rows.sort((a,b)=>sd*(b[sf]-a[sf]));return rows};
+function mkSheet(id,kept,rows,basis,k,sel){const pre=id=='c1'?'':'t',metric=id=='c1'?'Price per sqm':'Ticket price (average unit price)',tc=ci('Property Type');
+  const types=tc<0?[]:[...new Set(kept.map(r=>D.dict['Property Type'][r[tc]]).filter(Boolean))].sort();
+  const head=['Developer','Project','Phase','Min','Avg','Max','Finishing specs','Avg BUA (sqm)'];
+  const body=rows.map(r=>[{v:r.d},{v:r.base},{v:S.ph?(r.ph||'–'):'All phases'},{v:Math.round(r[k+'Min']),s:2},{v:Math.round(r[k]),s:2},{v:Math.round(r[k+'Max']),s:2},{v:r.fin||'–'},{v:r.bua==null?null:Math.round(r.bua*10)/10,s:3}]);
+  const mi=id=='c1'?iS:iT,isN=k.endsWith('npv');
+  const mean=kept.reduce((a,r)=>a+r[mi],0)/kept.length,sd=Math.sqrt(kept.reduce((a,r)=>a+(r[mi]-mean)*(r[mi]-mean),0)/kept.length);
+  const clean=kept.filter(r=>sd===0||Math.abs(r[mi]-mean)<=2*sd);
+  const trow=(list,label,note)=>{let n=0,sm=0,mn=Infinity,mx=-Infinity,bs=0,bn=0;
+   for(const r of list){const v=r[mi]*(isN?nf(r):1);n++;sm+=v;if(v<mn)mn=v;if(v>mx)mx=v;if(r[iB]>0){bs+=r[iB];bn++}}
+   return [{v:label,s:7},{v:n.toLocaleString('en-US')+' units'+note,s:7},{v:'',s:7},{v:n?Math.round(mn):null,s:5},{v:n?Math.round(sm/n):null,s:5},{v:n?Math.round(mx):null,s:5},{v:'',s:7},{v:bn?Math.round(bs/bn*10)/10:null,s:6}]};
+  const tot=trow(kept,'Total (all listings)',''),tot2=trow(clean,'Total (excl. outliers ±2σ)',' ('+(kept.length-clean.length).toLocaleString('en-US')+' outliers removed)');
+  const out=[[{v:'Property type(s)',s:1},{v:types.length?types.join(', '):'n/a'}],
+   [{v:'Metric',s:1},{v:metric+' ('+D.cur+'), '+basis}],
+   [{v:'District',s:1},{v:D.district}],
+   ...(sel?[[{v:'Selection',s:1},{v:sel}]]:[]),
+   [{v:'Settings',s:1},{v:'Outliers removed (±2σ): '+(S.out?'yes':'no')+' · Phases: '+(S.ph?'separate':'combined')+' · NPV rate: '+S.npv+'%'+(PY.length?' · Installment years: '+planDesc():'')}],
+   [],head.map(h=>({v:h,s:4})),...body,tot,tot2];out.meta={types:types.join(', ')||'n/a',tot,tot2};return out}
+const XW=[28,34,26,14,14,14,34,14],XMIME='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+const fnBase=id=>'market-scan-'+D.district.replace(/\W+/g,'-').toLowerCase()+(id=='c1'?'-price-per-sqm':'-ticket-price');
+function exportExcel(id){const rows=(window._R||{})[id],kept=(window._K||{})[id];if(!rows||!rows.length){flash('Nothing to export');return}
+ const pre=id=='c1'?'':'t';
+ const bytes=makeXlsx([{name:'Nominal',rows:mkSheet(id,kept,rows,'nominal',pre+'nom'),widths:XW},{name:'NPV',rows:mkSheet(id,kept,rows,'NPV at '+S.npv+'%',pre+'npv'),widths:XW}]);
+ saveFile(fnBase(id)+'.xlsx',bytes,XMIME);flash('Excel export ready')}
+/* ---- Group export: queue chart settings from the dashboard, then export all as tabs ---- */
+let GXM=false,GXQ=[],GXB='both';
+const gxState=()=>JSON.parse(JSON.stringify(ser()));
+function withState(o,fn){const saved=S;S=Object.assign({},saved,o,{sel:Object.fromEntries(Object.entries(o.sel).map(([k,v])=>[k,new Set(v)]))});try{return fn()}finally{S=saved}}
+function describe(o){const p=[];for(const c in o.sel){const a=o.sel[c];if(!a.length||(c==='0'&&D.district!=='All'&&D.cols[0]==='Districts'&&a.length===D.dict.Districts.length))continue;
+  p.push((c==='grp'?'Developer group':D.cols[+c])+': '+a.map(i=>c==='grp'?GL[i]:(D.dict[D.cols[+c]][i]||'(blank)')).join(', '))}
+ for(const k in o.rng){if(o.rng[k].length)p.push(BLAB[k]+': '+o.rng[k].map(i=>blab(k,BANDS[k][i])).join(', '))}return p}
+function autoName(o,id){const tc=ci('Property Type');let v=tc>=0&&o.sel[tc]&&o.sel[tc].length?o.sel[tc].map(i=>D.dict['Property Type'][i]).join(' + '):'';
+ if(!v){const q=describe(o);v=q.length?q[0].split(': ').slice(1).join(': ').replace(/, /g,' + '):'All units'}return v+((o.yrp&&Object.keys(o.yrp).length?' mixed plans':o.yr!=null?' '+(o.yr?o.yr+'y':'cash'):''))+(id=='c2'?' (ticket)':'')}
+function drawBar(){const el=document.getElementById('gxbar');if(!el)return;el.style.display=GXM?'flex':'none';if(!GXM)return;
+ el.innerHTML=`<b>Group export</b><span class="hint">Set the filters and settings you want, then press <b>Add to group export</b> on a chart. ${GXQ.length?GXQ.length+' queued.':'Nothing queued yet.'}</span>`+
+ GXQ.map((it,i)=>`<span class="gxi"><input data-xn="${i}" value="${esc(it.name)}" size="18" aria-label="Tab name"><small>${it.id=='c1'?'price/sqm':'ticket'} · ${it.units}</small><button data-xr="${i}" title="Remove">×</button></span>`).join('')+
+ `<select data-xb><option value="both" ${GXB=='both'?'selected':''}>Nominal + NPV tabs</option><option value="nominal" ${GXB=='nominal'?'selected':''}>Nominal only</option><option value="npv" ${GXB=='npv'?'selected':''}>NPV only</option></select><button class="on" data-xgo ${GXQ.length?'':'disabled'}>Export</button><button data-xclr>Clear</button><button data-xexit>Exit</button>`}
+function gxAdd(id){const st=gxState(),units=withState(st,()=>planRows(DATA.filter(r=>passes(r))).length);if(!units){flash('No units match these settings');return}
+ GXQ.push({id,st,name:autoName(st,id),units});drawBar();flash('Added to group export ('+GXQ.length+')')}
+function summaryRows(sums){const out=[[{v:'Summary of grand totals',s:1}],[{v:'District',s:1},{v:D.district}],[]];
+ const keys=[];for(const s of sums){for(const kind of ['tot','tot2']){const key=[s.id,s.basis,s.basis=='npv'?s.rate:'',kind].join('|');if(!keys.includes(key))keys.push(key)}}
+ const order=k=>{const p=k.split('|');return [p[0]=='c1'?0:1,p[1]=='nominal'?0:1,p[3]=='tot'?0:1]};
+ const kk=keys.map((k,i)=>[k,i]).sort((a,b)=>{const x=order(a[0]),y=order(b[0]);return x[0]-y[0]||x[1]-y[1]||x[2]-y[2]||a[1]-b[1]}).map(x=>x[0]);
+ for(const key of kk){const [id,basis,rate,kind]=key.split('|'),items=sums.filter(s=>s.id==id&&s.basis==basis&&(basis!='npv'||String(s.rate)==rate));
+  out.push([{v:(id=='c1'?'Price per sqm':'Ticket price')+' ('+D.cur+') · '+(basis=='nominal'?'Nominal':'NPV at '+rate+'%')+' · '+(kind=='tot'?'all listings':'excl. outliers ±2σ'),s:1}]);
+  out.push(['Property type','Min','Avg','Max','Avg BUA (sqm)'].map(h=>({v:h,s:4})));
+  const cnt={};items.forEach(s=>cnt[s.meta.types]=(cnt[s.meta.types]||0)+1);
+  for(const s of items){const r=s.meta[kind],st=c=>c?{v:c.v,s:c.s==6?3:2}:null;out.push([{v:cnt[s.meta.types]>1?s.meta.types+' · '+s.name:s.meta.types},st(r[3]),st(r[4]),st(r[5]),st(r[7])])}
+  out.push([])}
+ return out}
+function gxRun(){if(!GXQ.length)return;const used=new Set(),sheets=[];
+ const nm=(base,suf)=>{let b=(base.replace(/[\[\]:*?\/\\]/g,'-')).slice(0,31-suf.length)+suf,n=b,c=2;while(used.has(n.toLowerCase())){const x=' ('+c++ +')';n=b.slice(0,31-x.length)+x}used.add(n.toLowerCase());return n};
+ const sums=[];used.add('summary');
+ for(const it of GXQ)withState(it.st,()=>{const id=it.id,pre=id=='c1'?'':'t',mi=id=='c1'?iS:iT,all=planRows(DATA.filter(r=>passes(r)));if(!all.length)return;
+  const kept=S.out?dropOut(all,mi):all,rows=sortedRows(id,kept),sel=describe(it.st).join(' · ')||'No extra filters',two=GXB=='both';
+  const add=(basis,label,k,suf)=>{const r=mkSheet(id,kept,rows,label,pre+k,sel);sheets.push({name:nm(it.name,suf),rows:r,widths:XW});sums.push({id,basis,rate:S.npv,name:it.name,meta:r.meta})};
+  if(GXB!='npv')add('nominal','nominal','nom',two?' - Nominal':'');
+  if(GXB!='nominal')add('npv','NPV at '+S.npv+'%','npv',two?' - NPV':'')});
+ if(!sheets.length){flash('Nothing to export');return}
+ sheets.unshift({name:'Summary',rows:summaryRows(sums),widths:[36,14,14,14,16]});
+ saveFile('market-scan-'+D.district.replace(/\W+/g,'-').toLowerCase()+'-group-export.xlsx',makeXlsx(sheets),XMIME);flash('Group export ready: '+sheets.length+' tabs')}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.xg!==undefined){GXM=!GXM;render()}
+ else if(d.xa!==undefined)gxAdd(d.xa);
+ else if(d.xr!==undefined){GXQ.splice(+d.xr,1);drawBar()}
+ else if('xclr' in d){GXQ=[];drawBar()}
+ else if('xexit' in d){GXM=false;render()}
+ else if('xgo' in d)gxRun()});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.xn!==undefined)GXQ[+t.dataset.xn].name=t.value});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.xb!==undefined)GXB=t.value});
+
+/* ---- PDF export: builds a print-only report (landscape A4) from the current charts, 12 projects per row, then opens the print dialog ---- */
+let PPKEEP=null;
+function buildPrint(){PPKEEP={view:{...S.view},theme:document.documentElement.dataset.theme};S.view={c1:'chart',c2:'chart',cp:'chart',c3:'chart',c4:'chart'};document.documentElement.dataset.theme='light';render();
+ let pp=document.getElementById('pp');if(!pp){pp=document.createElement('div');pp.id='pp';document.body.appendChild(pp)}
+ const per=12,cw=104,fl=describe(ser()),st=n=>{const [k,d]=S.sort[n];if(n=='cp')return {'y:1':'longest plan','y:-1':'shortest plan','dp:1':'highest DP','dp:-1':'lowest DP'}[k+':'+d]||'';return (k=='bua'?'':k=='nom'?'Nominal, ':'NPV, ')+(d==1?'high to low':'low to high')};
+ let h=`<div class="pcard pfirst"><h1>Market Scan — ${esc(D.district)}</h1><div class="psub">${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})} · ${DATA.filter(r=>passes(r)).length.toLocaleString()} of ${DATA.length.toLocaleString()} units</div>${document.getElementById('kpis').outerHTML}
+ <div class="pf"><div><b>Applied filters</b></div>${fl.length?fl.map(x=>`<div>${esc(x)}</div>`).join(''):'<div>None</div>'}<div><b>Settings</b></div><div>NPV rate: ${S.npv}% · Remove outliers: ${S.out?'on':'off'} · Separate phases: ${S.ph?'on':'off'}${PY.length?' · Installment years (price per sqm and ticket charts): '+planDesc():''}</div><div>Sort: price per sqm ${st('c1')}; ticket price ${st('c2')}; total BUA ${st('c3')}; payment plans ${st('cp')}; total value ${st('c4')}</div></div></div>`;
+ const HID=S.hid||{},ids=(S.ut?[...document.querySelectorAll('#utr .card[id^="c"]')].map(c=>c.id):['c1','c2','cp','c3','c4']).filter(id=>!HID[bid(id)]);let lastT='';
+ if(S.ut&&!HID.utg){const g=document.getElementById('utg');if(g)h+=`<div class="pcard"><h2>${esc(g.querySelector('h2').textContent)}</h2><div class="putg">${g.querySelector('table').outerHTML}</div>${g.querySelector('.leg').outerHTML}</div>`}
+ for(const id of ids){const card=document.getElementById(id),svg=card.querySelector('.sc svg');
+  if(S.ut&&id.split('_')[1]!==lastT){lastT=id.split('_')[1];let p=document.getElementById('c1_'+lastT).previousElementSibling;const kp=p&&p.classList.contains('kpis')?p:null,hd=kp?kp.previousElementSibling:null;h+=`<div class="pcard pfirst"><h1>${esc(hd?hd.querySelector('h2').textContent:'')}</h1><div class="psub">${esc(hd?hd.querySelector('span').textContent:'')}</div>${kp?kp.outerHTML:''}</div>`}
+  if(!svg)continue;
+  const title=card.querySelector('h2').textContent,tb=card.querySelector('.tb'),leg=card.querySelector('.leg'),Wd=+svg.getAttribute('width'),Hh=+svg.getAttribute('height'),L=+svg.dataset.l,n=Math.round((Wd-L-10)/cw),inner=svg.innerHTML.replace(/<rect class="hit"[^>]*>/g,'').replace(/<tspan class="dd">[^<]*<\/tspan>/g,'');
+  let ch='';for(let i0=0;i0<n;i0+=per){const m=Math.min(per,n-i0),tot=L+m*cw,full=L+per*cw;
+   ch+=`<div class="pc" style="width:${(tot/full*100).toFixed(2)}%"><svg viewBox="0 0 ${L} ${Hh}" style="width:${(L/tot*100).toFixed(3)}%" font-size="11" font-family="inherit">${inner}</svg><svg viewBox="${L+i0*cw} 0 ${m*cw} ${Hh}" style="width:${(m*cw/tot*100).toFixed(3)}%" font-size="11" font-family="inherit">${inner}</svg></div>`}
+  h+=`<div class="pcard"><h2>${esc(title)}</h2>${tb?tb.outerHTML:''}${ch}${leg?leg.outerHTML:''}</div>`}
+ pp.innerHTML=h}
+function endPrint(){const pp=document.getElementById('pp');if(pp)pp.innerHTML='';if(PPKEEP){S.view=PPKEEP.view;if(PPKEEP.theme)document.documentElement.dataset.theme=PPKEEP.theme;else delete document.documentElement.dataset.theme;PPKEEP=null;render()}}
+window.addEventListener('afterprint',endPrint);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pdf]');if(!b)return;try{buildPrint();setTimeout(()=>window.print(),80)}catch(x){endPrint();flash('PDF export is not available here; open the downloaded HTML file and try again')}});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-xl]');if(b)exportExcel(b.dataset.xl)});
+render();loadGroups();
+</script></body></html>

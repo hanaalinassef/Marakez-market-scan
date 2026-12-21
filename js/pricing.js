@@ -3,7 +3,25 @@ import { P, captureState, renderProjBar } from './projects.js';
 import { S, emptyMarket, getJSON, isCom } from './state.js';
 import { $, esc } from './util.js';
 
-/* ---------- PRICING (the existing Market Scan dashboard) ---------- */
+/* ---------- PRICING (the existing Market Scan dashboard) ----------
+   The look and features come from pricing-template.html in this repo; the stored page only supplies
+   its data line (const D=…). So a template change goes live for every district and snapshot with a deploy.
+   If the template can't be loaded, the stored page is shown as it is. */
+let tplP = null;
+export function pricingTemplate() {
+  if (!tplP) tplP = fetch('pricing-template.html', { cache: 'no-cache' })
+    .then(r => { if (!r.ok) throw new Error('template ' + r.status); return r.text(); })
+    .then(t => { if (!/^const D=/m.test(t)) throw new Error('template has no data line'); return t; })
+    .catch(e => { tplP = null; throw e; });
+  return tplP;
+}
+const dataLine = html => { const m = /^const D=.*$/m.exec(html); return m ? m[0] : null; };
+export async function pricingHtml(file) {
+  const stored = await getFile(file), line = dataLine(stored);
+  if (!line) return stored;
+  try { const t = await pricingTemplate(); return t.replace(/^const D=.*$/m, () => line); }
+  catch (e) { console.warn('Pricing template not used:', e.message); return stored; }
+}
 export let pricingPages = null;
 export async function renderPricing() {
   const el = $('#tab-pricing');
@@ -20,8 +38,8 @@ export async function renderPricing() {
     <span class="note">Nominal vs NPV price per sqm and ticket, BUA and value by project · data as of ${page.snapshot || pricingPages.snapshot}${(page.snapshot || pricingPages.snapshot) !== S.snap.date ? ' (always the latest snapshot)' : ''}</span>
     <a class="note" style="margin-left:auto" href="#" id="prFull">Open full screen ↗</a></div>
     <iframe class="pricing"></iframe>`;
-  getFile(page.file).then(html => { $('iframe.pricing', el).srcdoc = html; }, err => { el.dataset.loaded = ''; $('iframe.pricing', el).srcdoc = `<p style="font:13px sans-serif;color:#6b7488">Could not load this pricing page: ${esc(err.message)}</p>`; });
-  $('#prFull').onclick = e => { e.preventDefault(); const w = window.open('', '_blank'); getFile(page.file).then(html => { if (w) w.location = URL.createObjectURL(new Blob([html], { type: 'text/html' })); }); };
+  pricingHtml(page.file).then(html => { $('iframe.pricing', el).srcdoc = html; }, err => { el.dataset.loaded = ''; $('iframe.pricing', el).srcdoc = `<p style="font:13px sans-serif;color:#6b7488">Could not load this pricing page: ${esc(err.message)}</p>`; });
+  $('#prFull').onclick = e => { e.preventDefault(); const w = window.open('', '_blank'); pricingHtml(page.file).then(html => { if (w) w.location = URL.createObjectURL(new Blob([html], { type: 'text/html' })); }); };
   $('iframe.pricing', el).onload = () => setTimeout(() => {
     if (!P.active) return;
     const saved = JSON.parse(P.savedStr || '{}'), cur = captureState();

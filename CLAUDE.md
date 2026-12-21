@@ -7,7 +7,7 @@ Market intelligence dashboard for Marakez: a static site (`marakez-market-scan.h
 - **Deploy by pushing to `main` on GitHub** (`hanaalinassef/Marakez-market-scan`). Vercel's Git integration builds every push to `main`.
 - **Never deploy directly to Vercel** (no `vercel`, `vercel deploy` or `vercel --prod`).
 - After pushing, check the commit's **Vercel** status on GitHub (`gh api repos/hanaalinassef/Marakez-market-scan/commits/<sha>/status`). If it isn't `success`, say so. Don't report the change as live until it is.
-- `vercel.json` serves `marakez-market-scan.html` at `/`. `.vercelignore` decides what gets deployed: only the app files (`marakez-market-scan.html`, `css/`, `js/`, `vercel.json`).
+- `vercel.json` serves `marakez-market-scan.html` at `/`. `.vercelignore` decides what gets deployed: only the app files (`marakez-market-scan.html`, `pricing-template.html`, `css/`, `js/`, `vercel.json`).
 
 ## This repository is public
 
@@ -21,6 +21,7 @@ Anyone can read every file and every past commit. So:
 
 - `js/app.js` is the entry point. The order matters: the data bundle shim, then the sign-in gate (`auth.js`), then the dashboard (`main.js`).
 - There is one module per tab: `overview.js`, `pricing.js`, `benchmark.js`, `projects.js`, `raw.js`, `trends.js`, `team.js`. Shared state is in `state.js`, UI helpers in `components.js` and `util.js`.
+- `pricing-template.html` is the Pricing dashboard (charts, filters, exports), with no data in it. The Pricing tab fills it with the data line of the stored Pricing page, so edits to it go live for every district and snapshot on deploy.
 - `js/ingest.js` turns an uploaded raw sheet into the snapshot, trends and Pricing pages, in the browser.
 - `js/store.js` and `js/supabase.js` handle data access. `js/activity.js` is the notification bell.
 - No build step and no external framework: plain ES modules loaded straight by the browser.
