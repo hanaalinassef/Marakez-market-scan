@@ -16,6 +16,8 @@ export function pricingTemplate() {
   return tplP;
 }
 const dataLine = html => { const m = /^const D=.*$/m.exec(html); return m ? m[0] : null; };
+// the page learns its snapshot date and market (used on the PDF slides)
+const withMeta = (html, page) => html.replace(/<head>/i, () => `<head><script>window.MMS_META=${JSON.stringify({ snapshot: page.snapshot || (pricingPages && pricingPages.snapshot) || null, market: page.market || 'residential' })}<\/script>`);
 export async function pricingHtml(file) {
   const stored = await getFile(file), line = dataLine(stored);
   if (!line) return stored;
@@ -38,8 +40,8 @@ export async function renderPricing() {
     <span class="note">Nominal vs NPV price per sqm and ticket, BUA and value by project · data as of ${page.snapshot || pricingPages.snapshot}${(page.snapshot || pricingPages.snapshot) !== S.snap.date ? ' (always the latest snapshot)' : ''}</span>
     <a class="note" style="margin-left:auto" href="#" id="prFull">Open full screen ↗</a></div>
     <iframe class="pricing"></iframe>`;
-  pricingHtml(page.file).then(html => { $('iframe.pricing', el).srcdoc = html; }, err => { el.dataset.loaded = ''; $('iframe.pricing', el).srcdoc = `<p style="font:13px sans-serif;color:#6b7488">Could not load this pricing page: ${esc(err.message)}</p>`; });
-  $('#prFull').onclick = e => { e.preventDefault(); const w = window.open('', '_blank'); pricingHtml(page.file).then(html => { if (w) w.location = URL.createObjectURL(new Blob([html], { type: 'text/html' })); }); };
+  pricingHtml(page.file).then(html => { $('iframe.pricing', el).srcdoc = withMeta(html, page); }, err => { el.dataset.loaded = ''; $('iframe.pricing', el).srcdoc = `<p style="font:13px sans-serif;color:#6b7488">Could not load this pricing page: ${esc(err.message)}</p>`; });
+  $('#prFull').onclick = e => { e.preventDefault(); const w = window.open('', '_blank'); pricingHtml(page.file).then(html => { if (w) w.location = URL.createObjectURL(new Blob([withMeta(html, page)], { type: 'text/html' })); }); };
   $('iframe.pricing', el).onload = () => setTimeout(() => {
     if (!P.active) return;
     const saved = JSON.parse(P.savedStr || '{}'), cur = captureState();
