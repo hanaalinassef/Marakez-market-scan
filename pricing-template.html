@@ -644,7 +644,7 @@ const isPlan=id=>/^cp(_|$)/.test(id);
 /* legend wording for the exports (changes the freshly rendered legend in place; the page is re-rendered after export):
    "Overall Avg" → "Average Line", no "line = average" hint, and a note on the numbers along the top of the price and ticket charts */
 function expLeg(id,leg){if(!leg)return leg;
- for(const sp of [...leg.querySelectorAll('span')]){const t=sp.textContent.trim();if(/^line = average$|^dot = average|^Numbers above are in/.test(t))sp.remove()}
+ for(const sp of [...leg.querySelectorAll('span')]){const t=sp.textContent.trim();if(/^line = average$|^Numbers above are in/.test(t))sp.remove()}
  const ov=leg.querySelector('.ov');if(ov&&ov.firstChild&&ov.firstChild.nodeType==3)ov.firstChild.textContent=ov.firstChild.textContent.replace(/^Overall Avg/,'Average Line');
  if(/^c[12](_|$)/.test(id)&&!leg.querySelector('.pyr')){const sp=document.createElement('span');sp.className='pyr';sp.textContent='Numbers at the top: average payment years';leg.appendChild(sp)}
  return leg}
