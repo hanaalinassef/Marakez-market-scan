@@ -650,6 +650,8 @@ function expLeg(id,leg){if(!leg)return leg;
  return leg}
 function slideCols(id,n,Hh,L,r){return chunks(n,XPER).map(([i0,m])=>[i0,m,Math.max(30,(r*Hh-L)/m)])}
 /* bottom of a chart's drawn content (its lowest label): the empty space reserved below it is trimmed in the exports */
+/* top of a chart's drawn content (its highest label), less a small margin */
+const svgTop=sv=>{let t=1e9;for(const e of sv.querySelectorAll('text,rect')){try{const b=e.getBBox();if(b.y>=0&&b.height>0&&(e.tagName!='text'||e.textContent.trim()))t=Math.min(t,b.y)}catch(x){}}return t<1e9?Math.max(0,Math.floor(t-4)):0};
 const svgBottom=(sv,Hh)=>{let b=0;for(const t of sv.querySelectorAll('text')){try{const r=t.getBBox();b=Math.max(b,r.y+r.height)}catch(e){}}return b?Math.min(Hh,Math.ceil(b+3)):Hh};
 /* set a chart's column width for m projects so it fills a space of ratio r; Hc0 is the chart's height without its empty bottom,
    measured once from the first drawing. Redraws only when the width changes, so at most twice per chart. */
@@ -724,18 +726,18 @@ function pslide(){let id=1;const o={sh:[],imgs:[],nid:()=>++id};
 /* the boxes of figures above the dashboard (KPIs) and above some charts: each is <div><b>value</b><span>label</span></div> */
 /* a figure with its currency first and 3 pt smaller: "98k EGP" → EGP 98k, "17.6 EGP mn" → EGP 17.6 mn */
 function vruns(v,sz,c){const m=/^(.+?)\s+EGP(?:\s+(mn|bn))?$/.exec(v);return m?prun('EGP ',{sz:sz-3,b:1,c})+prun(m[1],{sz,b:1,c})+(m[2]?prun(' '+m[2],{sz:sz-3,b:1,c}):''):prun(v,{sz,b:1,c})}
-function pstats(sl,el,x,y,maxW,h,dark,cols,ctr){if(!el)return;const it=[...el.children].map(d=>{const b=d.querySelector('b'),s=d.querySelector('span');return b?{v:b.textContent.replace(/\s+/g,' ').trim(),l:s?s.textContent.trim():'',c:hexOf(getComputedStyle(b).color)||PC.ink}:null}).filter(Boolean);if(!it.length)return;
- const gap=0.12,nc=cols||it.length,w=cols?(maxW-gap*(nc-1))/nc:Math.min(2.3,(maxW-gap*(it.length-1))/it.length),vs=h>1.1?26:h>0.8?18:14;
- it.forEach((t,i)=>sl.text(x+(i%nc)*(w+gap),y+Math.floor(i/nc)*(h+gap),w,h,ppara(vruns(t.v,t.v.length>16?vs-5:t.v.length>12?vs-3:vs,dark?(t.c==PC.org?'FF9A4D':'FFFFFF'):t.c),ctr?'ctr':'')+ppara(prun(t.l,{sz:h>1.1?12:9,c:dark?'C9CFE0':PC.mute}),ctr?'ctr':''),{fill:dark?'2A3870':PC.panel,geom:'roundRect',anchor:'ctr',name:'Figure'}))}
+function pstats(sl,el,x,y,maxW,h,dark,cols,ctr,big){if(!el)return;const it=[...el.children].map(d=>{const b=d.querySelector('b'),s=d.querySelector('span');return b?{v:b.textContent.replace(/\s+/g,' ').trim(),l:s?s.textContent.trim():'',c:hexOf(getComputedStyle(b).color)||PC.ink}:null}).filter(Boolean);if(!it.length)return;
+ const gap=0.12,nc=cols||it.length,w=cols?(maxW-gap*(nc-1))/nc:Math.min(2.3,(maxW-gap*(it.length-1))/it.length),vs=big?20:h>1.1?26:h>0.8?18:14;
+ it.forEach((t,i)=>sl.text(x+(i%nc)*(w+gap),y+Math.floor(i/nc)*(h+gap),w,h,ppara(vruns(t.v,t.v.length>16?vs-5:t.v.length>12?vs-3:vs,dark?(t.c==PC.org?'FF9A4D':'FFFFFF'):t.c),ctr?'ctr':'')+ppara(prun(t.l,{sz:big?11:h>1.1?12:9,c:dark?'C9CFE0':PC.mute}),ctr?'ctr':''),{fill:dark?'2A3870':PC.panel,geom:'roundRect',anchor:'ctr',name:'Figure'}))}
 /* a legend line: coloured squares and bold coloured figures kept */
 function plegend(leg,sz){if(!leg)return '';let out='';const walk=n=>{for(const c of n.childNodes){if(c.nodeType==3){const t=c.textContent.replace(/\s+/g,' ');if(t.trim())out+=prun(t,{sz,c:PC.mute})}else if(c.nodeType==1){if(c.tagName=='I')out+=prun('■ ',{sz,c:hexOf(getComputedStyle(c).backgroundColor)||hexOf(getComputedStyle(c).borderTopColor)||PC.nav});else if(c.tagName=='B')out+=prun(c.textContent,{sz,b:1,c:hexOf(getComputedStyle(c).color)||PC.ink});else walk(c)}}};
  for(const c of leg.childNodes){if(c.nodeType==1){walk(c);out+=prun('      ',{sz})}else if(c.textContent.trim())out+=prun(c.textContent,{sz,c:PC.mute})}return ppara(out)}
 function svgPng(src,w,h,k){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);c.toBlob(b=>b?b.arrayBuffer().then(a=>res(new Uint8Array(a)),rej):rej(new Error('could not draw a chart')),'image/png')};img.onerror=()=>rej(new Error('could not draw a chart'));img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(src)})}
 /* one PNG per row of at most 12 projects, each with the y axis */
-async function chartPngs(svg,mx,cw,only,Hc){const PCW=cw||104,{L}=svgDims(svg),Hh=Hc||svgDims(svg).Hh,n=Math.max(1,Math.round((+svg.getAttribute('width')-L-10)/PCW)),cl=svg.cloneNode(true);cl.querySelectorAll('.hit,.dd').forEach(e=>e.remove());
+async function chartPngs(svg,mx,cw,only,Hc,top){top=top||0;const PCW=cw||104,{L}=svgDims(svg),Hh=(Hc||svgDims(svg).Hh)-top,n=Math.max(1,Math.round((+svg.getAttribute('width')-L-10)/PCW)),cl=svg.cloneNode(true);cl.querySelectorAll('.hit,.dd').forEach(e=>e.remove());
  const xs=new XMLSerializer(),inner=[...cl.childNodes].map(c=>xs.serializeToString(c)).join('').replace(/var\(--([\w-]+)\)/g,(_,k)=>cssv(k)),ff=xe(getComputedStyle(document.body).fontFamily).replace(/"/g,"'"),out=[];
  for(const [i0,m] of (only?[only]:chunks(n,mx))){const tail=i0+m>=n?6:0,w=L+m*PCW+tail;
-  const src=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${Hh}" viewBox="0 0 ${w} ${Hh}" font-size="11" font-family="${ff}"><rect width="${w}" height="${Hh}" fill="#fff"/><svg x="0" y="0" width="${L}" height="${Hh}" viewBox="0 0 ${L} ${Hh}">${inner}</svg><svg x="${L}" y="0" width="${m*PCW+tail}" height="${Hh}" viewBox="${L+i0*PCW} 0 ${m*PCW+tail} ${Hh}">${inner}</svg></svg>`;
+  const src=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${Hh}" viewBox="0 0 ${w} ${Hh}" font-size="11" font-family="${ff}"><rect width="${w}" height="${Hh}" fill="#fff"/><svg x="0" y="0" width="${L}" height="${Hh}" viewBox="0 ${top} ${L} ${Hh}">${inner}</svg><svg x="${L}" y="0" width="${m*PCW+tail}" height="${Hh}" viewBox="${L+i0*PCW} ${top} ${m*PCW+tail} ${Hh}">${inner}</svg></svg>`;
   out.push({w,h:Hh,svg:src,png:window.MMS_NOPNG?null:await svgPng(src,w,Hh,2.5)})}
  return out}
 /* an HTML table (with rowspan and colspan) as a PowerPoint table */
@@ -790,12 +792,12 @@ async function buildSlides(){await new Promise(r=>setTimeout(r,60));
   for(const id of exportIds()){const card=document.getElementById(id),svg=card&&card.querySelector('.sc svg');
    if(S.ut&&id.split('_')[1]!==lastT){lastT=id.split('_')[1];const u=utHead(lastT),s=pslide();navy(s,u.title,dist+' · Pricing',u.sub,1.7);s.pic(SW-0.6-2.0,0.45,2.0,2.0/MZR,Z.lgL,'Marakez');pstats(s,u.kp,1.12,5.35,SW-1.12-0.6,1.0,1);slides.push(s)}
    if(!svg)continue;
-   const title=card.querySelector('h2').textContent,tb0=card.querySelector('.tb'),leg0=isPlan(id)?null:card.querySelector('.leg'),Hh=+svg.getAttribute('height'),Hc0=svgBottom(svg,Hh),L0=+svg.dataset.l,n=Math.max(1,Math.round((+svg.getAttribute('width')-L0-10)/CWX(id))),aw0=SW-2*PM,ah0=(SH-0.68-(leg0?0.32:0)-(1.3+(tb0?0.78:0))-0.03)*(isPlan(id)?0.88:1),pngs=[];
-   for(const [i0,m] of slideCols(id,n,Hh,L0,aw0/ah0)){const {svg:sv,cw,Hc}=fitCols(id,m,Hh,L0,aw0/ah0,Hc0);pngs.push((await chartPngs(sv,0,cw,[i0,m],Hc))[0])}
+   const title=card.querySelector('h2').textContent,tb0=card.querySelector('.tb'),leg0=isPlan(id)?null:card.querySelector('.leg'),Hh=+svg.getAttribute('height'),Hc0=svgBottom(svg,Hh),L0=+svg.dataset.l,n=Math.max(1,Math.round((+svg.getAttribute('width')-L0-10)/CWX(id))),aw0=SW-2*PM,ah0=(SH-0.68-(leg0?0.32:0)-(1.3+(tb0?(isPlan(id)?1.01:0.78):0))-0.03)*(isPlan(id)?0.94:1),pngs=[];
+   for(const [i0,m] of slideCols(id,n,Hh,L0,aw0/ah0)){const {svg:sv,cw,Hc}=fitCols(id,m,Hh,L0,aw0/ah0,Hc0);pngs.push((await chartPngs(sv,0,cw,[i0,m],Hc,isPlan(id)?svgTop(sv):0))[0])}
    const cd=document.getElementById(id),tb=expTb(id,cd.querySelector('.tb')),leg=isPlan(id)?null:expLeg(id,cd.querySelector('.leg'));
-   pngs.forEach((c,i)=>{const s=pslide();head(s,title+(pngs.length>1?` (${i+1} of ${pngs.length})`:''));let y=1.3;if(tb){pstats(s,tb,PM,y,SW-2*PM,0.62,0,tb.children.length,1);y+=0.78}
-    const lh=leg?0.32:0,aw=SW-2*PM,ah=SH-0.68-lh-y-0.03,k=Math.min(aw/c.w,ah*(isPlan(id)?0.88:1)/c.h),w=c.w*k,h=c.h*k;
-    s.pic(PM+(aw-w)/2,isPlan(id)?y+(ah-h)/2:y+ah-h,w,h,c.png,title,c.svg);if(leg)s.text(PM,SH-0.68-lh,aw,lh,plegend(leg,10),{anchor:'t',ins:0,name:'Legend'});foot(s);slides.push(s)})}
+   pngs.forEach((c,i)=>{const s=pslide();head(s,title+(pngs.length>1?` (${i+1} of ${pngs.length})`:''));let y=1.3;if(tb){const bh=isPlan(id)?0.85:0.62;pstats(s,tb,PM,y,SW-2*PM,bh,0,tb.children.length,1,isPlan(id));y+=bh+0.16}
+    const lh=leg?0.32:0,aw=SW-2*PM,ah=SH-0.68-lh-y-0.03,k=Math.min(aw/c.w,ah*(isPlan(id)?0.94:1)/c.h),w=c.w*k,h=c.h*k;
+    s.pic(PM+(aw-w)/2,isPlan(id)?y:y+ah-h,w,h,c.png,title,c.svg);if(leg)s.text(PM,SH-0.68-lh,aw,lh,plegend(leg,10),{anchor:'t',ins:0,name:'Legend'});foot(s);slides.push(s)})}
   /* closing slide: the Marakez icon on navy */
   {const cz=pslide(),iw=2.3-36/72,ih=iw/MZ_ICR;pbox(cz,0,0,SW,SH,MZ_CLOSE,'Background');cz.pic((SW-iw)/2,(SH-ih)/2,iw,ih,b64u8(MZ_ICON),'Marakez');slides.push(cz)}
   const NS=String(slides.length);slides.forEach(x=>{x.sh=x.sh.map(h=>h.replace('{N}',NS))});
