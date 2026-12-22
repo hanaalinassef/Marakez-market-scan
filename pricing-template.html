@@ -2,6 +2,9 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Market Scan</title>
 <style>
+/* D-DIN (SIL Open Font License, fonts/OFL-D-DIN.txt): used where DINOT is not installed */
+@font-face{font-family:'D-DIN';font-weight:400;font-style:normal;src:url('fonts/D-DIN.woff') format('woff')}@font-face{font-family:'D-DIN';font-weight:700;font-style:normal;src:url('fonts/D-DIN-Bold.woff') format('woff')}
+
 :root{--bg:#fff;--panel:#f6f7fa;--ink:#14213d;--mute:#6b7488;--line:#dfe3ec;--nav:#001E61;--org:#D9620C;--gov:#2E7D5B;--band:rgba(0,30,97,.045);--pt:#000;--pon:#dce5f8;--hdr:#e8ecf5}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1424;--panel:#161d33;--ink:#e8ecf6;--mute:#93a0bd;--line:#2a3452;--nav:#7da2ff;--org:#ff9a4d;--gov:#5fc79a;--band:rgba(125,162,255,.07);--pt:#f2f4fa;--pon:#2a3a66;--hdr:#222c4a}}
 :root[data-theme=dark]{--bg:#0e1424;--panel:#161d33;--ink:#e8ecf6;--mute:#93a0bd;--line:#2a3452;--nav:#7da2ff;--org:#ff9a4d;--gov:#5fc79a;--band:rgba(125,162,255,.07);--pt:#f2f4fa;--pon:#2a3a66;--hdr:#222c4a}
@@ -735,11 +738,13 @@ function plegend(leg,sz){if(!leg)return '';let out='';const walk=n=>{for(const c
  for(const c of leg.childNodes){if(c.nodeType==1){walk(c);out+=prun('      ',{sz})}else if(c.textContent.trim())out+=prun(c.textContent,{sz,c:PC.mute})}return ppara(out)}
 function svgPng(src,w,h,k){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);c.toBlob(b=>b?b.arrayBuffer().then(a=>res(new Uint8Array(a)),rej):rej(new Error('could not draw a chart')),'image/png')};img.onerror=()=>rej(new Error('could not draw a chart'));img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(src)})}
 /* one PNG per row of at most 12 projects, each with the y axis */
-async function chartPngs(svg,mx,cw,only,Hc,top){top=top||0;const PCW=cw||104,{L}=svgDims(svg),Hh=(Hc||svgDims(svg).Hh)-top,n=Math.max(1,Math.round((+svg.getAttribute('width')-L-10)/PCW)),cl=svg.cloneNode(true);cl.querySelectorAll('.hit,.dd').forEach(e=>e.remove());
+/* D-DIN as @font-face with data URLs, for chart pictures drawn off-page (loaded once; empty if the fonts can't be fetched) */
+let DDIN=null;async function ddinCss(){if(DDIN!=null)return DDIN;DDIN='';try{const f=async (n,w)=>{const r=await fetch('fonts/'+n+'.woff');if(!r.ok)throw 0;return `@font-face{font-family:'D-DIN';font-weight:${w};src:url(data:font/woff;base64,${u8b64(new Uint8Array(await r.arrayBuffer()))}) format('woff')}`};DDIN=await f('D-DIN',400)+await f('D-DIN-Bold',700)}catch(e){}return DDIN}
+async function chartPngs(svg,mx,cw,only,Hc,top){const fcss=window.MMS_NOPNG?'':await ddinCss();top=top||0;const PCW=cw||104,{L}=svgDims(svg),Hh=(Hc||svgDims(svg).Hh)-top,n=Math.max(1,Math.round((+svg.getAttribute('width')-L-10)/PCW)),cl=svg.cloneNode(true);cl.querySelectorAll('.hit,.dd').forEach(e=>e.remove());
  const xs=new XMLSerializer(),inner=[...cl.childNodes].map(c=>xs.serializeToString(c)).join('').replace(/var\(--([\w-]+)\)/g,(_,k)=>cssv(k)),ff=xe(getComputedStyle(document.body).fontFamily).replace(/"/g,"'"),out=[];
  for(const [i0,m] of (only?[only]:chunks(n,mx))){const tail=i0+m>=n?6:0,w=L+m*PCW+tail;
   const src=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${Hh}" viewBox="0 0 ${w} ${Hh}" font-size="11" font-family="${ff}"><rect width="${w}" height="${Hh}" fill="#fff"/><svg x="0" y="0" width="${L}" height="${Hh}" viewBox="0 ${top} ${L} ${Hh}">${inner}</svg><svg x="${L}" y="0" width="${m*PCW+tail}" height="${Hh}" viewBox="${L+i0*PCW} ${top} ${m*PCW+tail} ${Hh}">${inner}</svg></svg>`;
-  out.push({w,h:Hh,svg:src,png:window.MMS_NOPNG?null:await svgPng(src,w,Hh,2.5)})}
+  out.push({w,h:Hh,svg:src,png:window.MMS_NOPNG?null:await svgPng(fcss?src.replace(/^(<svg[^>]*>)/,`$1<defs><style>${fcss}</style></defs>`):src,w,Hh,2.5)})}
  return out}
 /* an HTML table (with rowspan and colspan) as a PowerPoint table */
 function ptable(sl,rows,x,y,widths,sz){const grid=[],cells=[];rows.forEach((tr,ri)=>{grid[ri]=grid[ri]||[];let ci=0;for(const td of tr.cells){while(grid[ri][ci])ci++;const cs=td.colSpan||1,rs=Math.min(td.rowSpan||1,rows.length-ri);
@@ -845,7 +850,8 @@ function htmlShape(e,sl){const box=xf=>{const o=kid(xf,'off'),x=kid(xf,'ext');re
  if(e.localName=='sp'){const sp=kid(e,'spPr'),b=box(kid(sp,'xfrm')),g=kid(sp,'prstGeom').getAttribute('prst'),f=kid(sp,'solidFill'),ln=kid(sp,'ln'),lf=ln&&kid(ln,'solidFill'),tx=kid(e,'txBody'),bp=kid(tx,'bodyPr'),A=n=>PXE(bp.getAttribute(n));
   return `<div style="${pos(b)}box-sizing:border-box;${f?`background:#${dsc(f,'srgbClr').getAttribute('val')};`:''}${lf?`border:1px solid #${dsc(lf,'srgbClr').getAttribute('val')};`:''}border-radius:${g=='roundRect'?(Math.min(b[2],b[3])*0.1667).toFixed(1):0}px;padding:${dsc(tx,'r')?`${A('tIns')}px ${A('rIns')}px ${A('bIns')}px ${A('lIns')}px`:'0'};display:flex;flex-direction:column;justify-content:${{ctr:'center',b:'flex-end'}[bp.getAttribute('anchor')]||'flex-start'};overflow:hidden">${dsc(tx,'r')?htmlParas(tx):''}</div>`}
  if(e.localName=='pic'){const b=box(kid(kid(e,'spPr'),'xfrm')),i=+dsc(e,'blip').getAttributeNS(ONS.r,'embed').slice(3)-2,alt=sl.alts&&sl.alts[i],u=sl.imgs[i];
-  return `<img alt="" style="${pos(b)}" src="${alt?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(alt):'data:image/'+(u[0]==0x89?'png':'jpeg')+';base64,'+u8b64(u)}">`}
+  if(alt)return `<div style="${pos(b)}">${alt.replace(/^<svg ([^>]*?)width="[^"]*" height="[^"]*"/,'<svg $1width="100%" height="100%"')}</div>`;
+  return `<img alt="" style="${pos(b)}" src="data:image/${u[0]==0x89?'png':'jpeg'};base64,${u8b64(u)}">`}
  if(e.localName=='graphicFrame'){const b=box(kid(e,'xfrm')),tb=dsc(e,'tbl'),cols=kids(kid(tb,'tblGrid'),'gridCol').map(c=>PXE(c.getAttribute('w')));
   const rows=kids(tb,'tr').map(tr=>`<tr style="height:${PXE(tr.getAttribute('h')).toFixed(2)}px">`+kids(tr,'tc').filter(tc=>!tc.getAttribute('hMerge')&&!tc.getAttribute('vMerge')).map(tc=>{const pr=kid(tc,'tcPr'),f=kid(pr,'solidFill'),l=kid(pr,'lnL'),lc=l&&dsc(l,'srgbClr'),M=n=>PXE(pr.getAttribute(n));
    return `<td${tc.getAttribute('gridSpan')?` colspan="${tc.getAttribute('gridSpan')}"`:''}${tc.getAttribute('rowSpan')?` rowspan="${tc.getAttribute('rowSpan')}"`:''} style="padding:${M('marT')}px ${M('marR')}px ${M('marB')}px ${M('marL')}px;vertical-align:middle;${f?`background:#${dsc(f,'srgbClr').getAttribute('val')};`:''}border:1px solid #${lc?lc.getAttribute('val'):'DFE3EC'}">${htmlParas(kid(tc,'txBody'))}</td>`}).join('')+'</tr>').join('');
