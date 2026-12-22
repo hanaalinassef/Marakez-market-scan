@@ -62,7 +62,7 @@ body.ut #c1,body.ut #c2,body.ut #cp,body.ut #c3,body.ut #c4{display:none}
 .fx.more>summary{background:var(--panel)}.fx.more .val{color:var(--mute)}.fxm{border-top:1px solid var(--line)}.fxm .fx:last-child{border-bottom:0}
 @media print{@page{size:A4 landscape;margin:9mm}#app,#tip,#ov,#fl{display:none!important}#pp{display:block!important}body{background:#fff}}
 #pp{display:none;padding:0;color:var(--ink);background:var(--bg)}#pp h1{font-size:20px;margin:0 0 4px}#pp .psub{color:var(--mute);font-size:12px;margin-bottom:10px}#pp .pf{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:12px}#pp .pf div{margin:2px 0}#pp .pf b{color:var(--nav)}
-#pp .putg table{font-size:8.5px}#pp .putg td,#pp .putg th{padding:2px 4px}#pp .pcard{break-before:page}#pp .pcard:first-of-type,#pp .pcard.pfirst+.pcard{break-before:auto}#pp .pcard h2{font-size:15px;text-transform:uppercase;letter-spacing:.04em;color:var(--pt);margin:0 0 6px}#pp .pc{display:flex;width:100%;break-inside:avoid;margin-bottom:6px}#pp .pc svg{height:auto;flex:none}
+#pp .putg table{font-size:8.5px}#pp .putg td,#pp .putg th{padding:2px 4px}#pp .pcard{break-before:page}#pp .pcard:first-of-type,#pp .pcard.pfirst+.pcard{break-before:auto}#pp .pcard h2{font-size:15px;text-transform:uppercase;letter-spacing:.04em;color:var(--pt);margin:0 0 6px}#pp .pc{display:flex;width:100%;break-inside:avoid;margin-bottom:6px}#pp .pc svg{height:auto;flex:none}#pp .pkeep{break-inside:avoid}
 /* left bar fonts: DINOT regular for text, DINOT Bold for titles */
 #side,#side button,#side input,#side select,#side label{font-family:"DINOT","Dinot","D-DIN","DIN Alternate",Bahnschrift,Barlow,Arial,sans-serif!important;font-weight:400}
 #side .stg>summary,#side .sl,.fpn .fh b,.fx .lab,.fx.more .lab{font-family:"DINOT-Bold","Dinot-Bold","DINOT","D-DIN","DIN Alternate",Bahnschrift,Barlow,Arial,sans-serif!important;font-weight:700!important}
@@ -192,7 +192,7 @@ function sidebar0(){const el=document.getElementById('side');const open=new Set(
   <div class="sg"><div class="sl">Data</div><div class="sb"><button data-out class="${S.out?'on':''}" title="Remove outliers: excludes units priced more than two standard deviations (±2σ) from their project's average">Remove Outliers</button><button data-ph class="${S.ph?'on':''}" title="Show each phase of a project as its own entry">Separate Phases</button><button data-avg class="${S.avg?'on':''}" title="Show the overall average line on each chart">Overall Average Line</button><label class="fld" title="Discount rate used for NPV prices"><span>NPV Rate %</span><input type="number" step="0.5" min="0" max="60" value="${S.npv}" data-npv aria-label="NPV rate"></label></div>
   </div>
   <div class="sg"><div class="sl">Dashboard</div><div class="sb"><button id="dg" title="Assign developers to Prime, Sub-prime or Government">Developer Groups</button><button id="rs" title="Return filters and settings to how the page opened">Reset</button><button id="sv" title="Download a copy of this dashboard that opens with the current filters and settings">Save Filtered Copy</button></div>${/none loaded|not saved/.test(GSRC||'')?`<div class="gnote">${esc(GSRC)}</div>`:''}</div>
-  <div class="sg"><div class="sl">Export</div><div class="sb">${S.ut?'<button data-utx title="One workbook: summary grid plus a sheet per unit type">Unit Type Report to Excel</button>':''}<button data-xl="c1" title="Download the price per sqm chart data as Excel">Price/sqm to Excel</button><button data-xl="c2" title="Download the ticket price chart data as Excel">Ticket to Excel</button><button data-xg="c1" class="${GXM?'on':''}" title="Queue several chart setups and export them as separate tabs in one Excel file">${GXM?'Exit Group Export':'Group Export'}</button><button data-pdf title="Save the dashboard with the current filters as a PDF (the print window opens: choose Save as PDF)">Export to PDF</button></div>${GXM?'<div class="sb"><button data-xa="c1" class="on">Add Price/sqm</button><button data-xa="c2" class="on">Add Ticket</button></div>':''}</div></details>`;
+  <div class="sg"><div class="sl">Export</div><div class="sb">${S.ut?'<button data-utx title="One workbook: summary grid plus a sheet per unit type">Unit Type Report to Excel</button>':''}<button data-xl="c1" title="Download the price per sqm chart data as Excel">Price/sqm to Excel</button><button data-xl="c2" title="Download the ticket price chart data as Excel">Ticket to Excel</button><button data-xg="c1" class="${GXM?'on':''}" title="Queue several chart setups and export them as separate tabs in one Excel file">${GXM?'Exit Group Export':'Group Export'}</button><button data-pdf title="Save the dashboard with the current filters as a PDF (the print window opens: choose Save as PDF)">Export to PDF</button><button data-ppt title="Download a PowerPoint deck with the current filters: a cover slide, then one slide per chart">Export to PowerPoint</button></div>${GXM?'<div class="sb"><button data-xa="c1" class="on">Add Price/sqm</button><button data-xa="c2" class="on">Add Ticket</button></div>':''}</div></details>`;
  const nAct=(window._ch||[]).length;
  const nAll=DATA.length,nPass=DATA.filter(r=>passes(r)).length;
  el.innerHTML=`<div class="sw">${settings}</div><div class="fpn"><div class="fh"><b>Filters</b><button class="lk" id="rs2">Reset</button><span class="cnt">${nPass.toLocaleString()} of ${nAll.toLocaleString()} units</span></div>`+mainL+rg('bua')+rg('tot')+rg('maxtot')+`<details class="fx more" data-k="more" ${open.has('more')?'open':''}><summary><span class="lab">More Filters</span><span class="val">${D.more.length} fields</span></summary><div class="fxm">${D.more.map(n=>grp(ci(n),n)).join('')}</div></details></div>`}
@@ -521,7 +521,7 @@ const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(
 const crc32=b=>{let c=~0;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return ~c>>>0};
 function zip(files){const te=new TextEncoder(),parts=[],cd=[];let off=0;
  const u16=v=>[v&255,v>>8&255],u32=v=>[v&255,v>>8&255,v>>16&255,v>>>24&255];
- for(const [name,txt] of files){const nb=te.encode(name),db=te.encode(txt),c=crc32(db);
+ for(const [name,txt] of files){const nb=te.encode(name),db=typeof txt=='string'?te.encode(txt):txt,c=crc32(db);
   const lh=[0x50,0x4b,3,4,...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(db.length),...u32(db.length),...u16(nb.length),...u16(0)];
   parts.push(new Uint8Array(lh),nb,db);
   cd.push(new Uint8Array([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(db.length),...u32(db.length),...u16(nb.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nb);
@@ -617,26 +617,131 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.xn!==undefined)GXQ[+t.dataset.xn].name=t.value});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.xb!==undefined)GXB=t.value});
 
-/* ---- PDF export: builds a print-only report (landscape A4) from the current charts, 12 projects per row, then opens the print dialog ---- */
+/* ---- Shared by the PDF and PowerPoint exports ---- */
 let PPKEEP=null;
-function buildPrint(){PPKEEP={view:{...S.view},theme:document.documentElement.dataset.theme};S.view={c1:'chart',c2:'chart',cp:'chart',c3:'chart',c4:'chart'};document.documentElement.dataset.theme='light';render();
+const PPER=12,PCW=104;
+/* splits n projects into even rows of at most 12 (13 gives 7 + 6, not 12 + 1) */
+function chunks(n){const k=Math.max(1,Math.ceil(n/PPER)),per=Math.ceil(n/k),out=[];for(let i=0;i<n;i+=per)out.push([i,Math.min(per,n-i)]);return out.length?out:[[0,0]]}
+function prepExport(){PPKEEP={view:{...S.view},theme:document.documentElement.dataset.theme};S.view={c1:'chart',c2:'chart',cp:'chart',c3:'chart',c4:'chart'};document.documentElement.dataset.theme='light';render()}
+function reportMeta(){const st=n=>{const [k,d]=S.sort[n];if(n=='cp')return {'y:1':'longest plan','y:-1':'shortest plan','dp:1':'highest DP','dp:-1':'lowest DP'}[k+':'+d]||'';return (k=='bua'?'':k=='nom'?'Nominal, ':'NPV, ')+(d==1?'high to low':'low to high')};
+ return {title:'Market Scan — '+D.district,date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),units:DATA.filter(r=>passes(r)).length.toLocaleString()+' of '+DATA.length.toLocaleString()+' units',filters:describe(ser()),
+  settings:['NPV rate: '+S.npv+'% · Remove outliers: '+(S.out?'on':'off')+' · Separate phases: '+(S.ph?'on':'off')+(PY.length?' · Installment years (price per sqm and ticket charts): '+planDesc():''),'Sort: price per sqm '+st('c1')+'; ticket price '+st('c2')+'; total BUA '+st('c3')+'; payment plans '+st('cp')+'; total value '+st('c4')]}}
+function exportIds(){const HID=S.hid||{};return (S.ut?[...document.querySelectorAll('#utr .card[id^="c"]')].map(c=>c.id):['c1','c2','cp','c3','c4']).filter(id=>!HID[bid(id)])}
+/* heading, line and KPIs of a unit type section (unit type view) */
+function utHead(t){const p=document.getElementById('c1_'+t),q=p&&p.previousElementSibling,kp=q&&q.classList.contains('kpis')?q:null,hd=kp?kp.previousElementSibling:null;return {title:hd?hd.querySelector('h2').textContent:'',sub:hd?hd.querySelector('span').textContent:'',kp}}
+function svgDims(svg){const Wd=+svg.getAttribute('width'),Hh=+svg.getAttribute('height'),L=+svg.dataset.l||0;return {Wd,Hh,L,n:Math.max(1,Math.round((Wd-L-10)/PCW))}}
+
+/* ---- PDF export: builds a print-only report (landscape A4) from the current charts, at most 12 projects per row, then opens the print dialog ---- */
+function buildPrint(){prepExport();
  let pp=document.getElementById('pp');if(!pp){pp=document.createElement('div');pp.id='pp';document.body.appendChild(pp)}
- const per=12,cw=104,fl=describe(ser()),st=n=>{const [k,d]=S.sort[n];if(n=='cp')return {'y:1':'longest plan','y:-1':'shortest plan','dp:1':'highest DP','dp:-1':'lowest DP'}[k+':'+d]||'';return (k=='bua'?'':k=='nom'?'Nominal, ':'NPV, ')+(d==1?'high to low':'low to high')};
- let h=`<div class="pcard pfirst"><h1>Market Scan — ${esc(D.district)}</h1><div class="psub">${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})} · ${DATA.filter(r=>passes(r)).length.toLocaleString()} of ${DATA.length.toLocaleString()} units</div>${document.getElementById('kpis').outerHTML}
- <div class="pf"><div><b>Applied filters</b></div>${fl.length?fl.map(x=>`<div>${esc(x)}</div>`).join(''):'<div>None</div>'}<div><b>Settings</b></div><div>NPV rate: ${S.npv}% · Remove outliers: ${S.out?'on':'off'} · Separate phases: ${S.ph?'on':'off'}${PY.length?' · Installment years (price per sqm and ticket charts): '+planDesc():''}</div><div>Sort: price per sqm ${st('c1')}; ticket price ${st('c2')}; total BUA ${st('c3')}; payment plans ${st('cp')}; total value ${st('c4')}</div></div></div>`;
- const HID=S.hid||{},ids=(S.ut?[...document.querySelectorAll('#utr .card[id^="c"]')].map(c=>c.id):['c1','c2','cp','c3','c4']).filter(id=>!HID[bid(id)]);let lastT='';
+ const M=reportMeta();
+ let h=`<div class="pcard pfirst"><h1>${esc(M.title)}</h1><div class="psub">${esc(M.date)} · ${esc(M.units)}</div>${document.getElementById('kpis').outerHTML}
+ <div class="pf"><div><b>Applied filters</b></div>${M.filters.length?M.filters.map(x=>`<div>${esc(x)}</div>`).join(''):'<div>None</div>'}<div><b>Settings</b></div>${M.settings.map(x=>`<div>${esc(x)}</div>`).join('')}</div></div>`;
+ const HID=S.hid||{},ids=exportIds();let lastT='';
  if(S.ut&&!HID.utg){const g=document.getElementById('utg');if(g)h+=`<div class="pcard"><h2>${esc(g.querySelector('h2').textContent)}</h2><div class="putg">${g.querySelector('table').outerHTML}</div>${g.querySelector('.leg').outerHTML}</div>`}
  for(const id of ids){const card=document.getElementById(id),svg=card.querySelector('.sc svg');
-  if(S.ut&&id.split('_')[1]!==lastT){lastT=id.split('_')[1];let p=document.getElementById('c1_'+lastT).previousElementSibling;const kp=p&&p.classList.contains('kpis')?p:null,hd=kp?kp.previousElementSibling:null;h+=`<div class="pcard pfirst"><h1>${esc(hd?hd.querySelector('h2').textContent:'')}</h1><div class="psub">${esc(hd?hd.querySelector('span').textContent:'')}</div>${kp?kp.outerHTML:''}</div>`}
+  if(S.ut&&id.split('_')[1]!==lastT){lastT=id.split('_')[1];const u=utHead(lastT);h+=`<div class="pcard pfirst"><h1>${esc(u.title)}</h1><div class="psub">${esc(u.sub)}</div>${u.kp?u.kp.outerHTML:''}</div>`}
   if(!svg)continue;
-  const title=card.querySelector('h2').textContent,tb=card.querySelector('.tb'),leg=card.querySelector('.leg'),Wd=+svg.getAttribute('width'),Hh=+svg.getAttribute('height'),L=+svg.dataset.l,n=Math.round((Wd-L-10)/cw),inner=svg.innerHTML.replace(/<rect class="hit"[^>]*>/g,'').replace(/<tspan class="dd">[^<]*<\/tspan>/g,'');
-  let ch='';for(let i0=0;i0<n;i0+=per){const m=Math.min(per,n-i0),tot=L+m*cw,full=L+per*cw;
-   ch+=`<div class="pc" style="width:${(tot/full*100).toFixed(2)}%"><svg viewBox="0 0 ${L} ${Hh}" style="width:${(L/tot*100).toFixed(3)}%" font-size="11" font-family="inherit">${inner}</svg><svg viewBox="${L+i0*cw} 0 ${m*cw} ${Hh}" style="width:${(m*cw/tot*100).toFixed(3)}%" font-size="11" font-family="inherit">${inner}</svg></div>`}
-  h+=`<div class="pcard"><h2>${esc(title)}</h2>${tb?tb.outerHTML:''}${ch}${leg?leg.outerHTML:''}</div>`}
+  const title=card.querySelector('h2').textContent,tb=card.querySelector('.tb'),leg=card.querySelector('.leg'),{Hh,L}=svgDims(svg),n=svgDims(svg).n,inner=svg.innerHTML.replace(/<rect class="hit"[^>]*>/g,'').replace(/<tspan class="dd">[^<]*<\/tspan>/g,''),full=L+PPER*PCW,cs=chunks(n),f=cs.length>1?0.86:1;
+  const row=([i0,m])=>{const tot=L+m*PCW;return `<div class="pc" style="width:${(tot/full*f*100).toFixed(2)}%"><svg viewBox="0 0 ${L} ${Hh}" style="width:${(L/tot*100).toFixed(3)}%" font-size="11" font-family="inherit">${inner}</svg><svg viewBox="${L+i0*PCW} 0 ${m*PCW} ${Hh}" style="width:${(m*PCW/tot*100).toFixed(3)}%" font-size="11" font-family="inherit">${inner}</svg></div>`};
+  const top=`<h2>${esc(title)}</h2>${tb?tb.outerHTML:''}`,lg=leg?leg.outerHTML:'';
+  /* the title stays with the first row and the legend with the last, so neither lands on a page of its own; split charts print a little smaller so two rows share a page */
+  h+=`<div class="pcard">`+(cs.length==1?`<div class="pkeep">${top}${row(cs[0])}${lg}</div>`:`<div class="pkeep">${top}${row(cs[0])}</div>${cs.slice(1,-1).map(row).join('')}<div class="pkeep">${row(cs[cs.length-1])}${lg}</div>`)+`</div>`}
  pp.innerHTML=h}
 function endPrint(){const pp=document.getElementById('pp');if(pp)pp.innerHTML='';if(PPKEEP){S.view=PPKEEP.view;if(PPKEEP.theme)document.documentElement.dataset.theme=PPKEEP.theme;else delete document.documentElement.dataset.theme;PPKEEP=null;render()}}
 window.addEventListener('afterprint',endPrint);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pdf]');if(!b)return;try{buildPrint();setTimeout(()=>window.print(),80)}catch(x){endPrint();flash('PDF export is not available here; open the downloaded HTML file and try again')}});
+/* ---- PowerPoint export: a 16:9 deck built in the browser, no library. Cover, then one slide per chart
+   (charts of more than 12 projects are split over several slides), the unit type summary as real tables.
+   Charts are pictures; titles, figures, filters and legends are text you can edit. ---- */
+const PMIME='application/vnd.openxmlformats-officedocument.presentationml.presentation',EMU=914400,PFONT='Arial',
+ PC={nav:'001E61',org:'D9620C',ink:'14213D',mute:'6B7488',line:'DFE3EC',panel:'F6F7FA',pt:'000000'};
+const emu=v=>Math.round(v*EMU),cssv=k=>getComputedStyle(document.documentElement).getPropertyValue('--'+k).trim();
+/* any CSS colour to RRGGBB, blending transparency onto white; null when fully transparent */
+function hexOf(c){c=c||'';let m=/^#([0-9a-f]{6})$/i.exec(c);if(m)return m[1].toUpperCase();
+ let r,g,b,a=1;if((m=/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/.exec(c))){r=+m[1];g=+m[2];b=+m[3];if(m[4]!=null)a=+m[4]}
+ else if((m=/color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)(?: \/ ([\d.]+))?/.exec(c))){r=m[1]*255;g=m[2]*255;b=m[3]*255;if(m[4]!=null)a=+m[4]}else return null;
+ if(a<=0)return null;return [r,g,b].map(v=>Math.round(v*a+255*(1-a)).toString(16).padStart(2,'0')).join('').toUpperCase()}
+const prun=(t,o={})=>`<a:r><a:rPr lang="en-US" sz="${Math.round((o.sz||12)*100)}"${o.b?' b="1"':''} dirty="0"><a:solidFill><a:srgbClr val="${o.c||PC.ink}"/></a:solidFill><a:latin typeface="${PFONT}"/><a:cs typeface="${PFONT}"/></a:rPr><a:t>${xe(t)}</a:t></a:r>`;
+const ppara=(runs,algn)=>`<a:p>${algn?`<a:pPr algn="${algn}"/>`:''}${runs}</a:p>`;
+function pslide(){let id=1;const o={sh:[],imgs:[],nid:()=>++id};
+ o.text=(x,y,w,h,paras,f={})=>o.sh.push(`<p:sp><p:nvSpPr><p:cNvPr id="${o.nid()}" name="${f.name||'Text'}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${emu(x)}" y="${emu(y)}"/><a:ext cx="${emu(w)}" cy="${emu(h)}"/></a:xfrm><a:prstGeom prst="${f.geom||'rect'}"><a:avLst/></a:prstGeom>${f.fill?`<a:solidFill><a:srgbClr val="${f.fill}"/></a:solidFill>`:'<a:noFill/>'}${f.line?`<a:ln w="9525"><a:solidFill><a:srgbClr val="${f.line}"/></a:solidFill></a:ln>`:'<a:ln><a:noFill/></a:ln>'}</p:spPr><p:txBody><a:bodyPr wrap="square" lIns="${f.ins??91440}" tIns="45720" rIns="${f.ins??91440}" bIns="45720" anchor="${f.anchor||'t'}"><a:noAutofit/></a:bodyPr><a:lstStyle/>${paras}</p:txBody></p:sp>`);
+ o.pic=(x,y,w,h,bytes,name)=>{o.imgs.push(bytes);o.sh.push(`<p:pic><p:nvPicPr><p:cNvPr id="${o.nid()}" name="${xe(name||'Chart')}"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rId${o.imgs.length+1}"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x="${emu(x)}" y="${emu(y)}"/><a:ext cx="${emu(w)}" cy="${emu(h)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`)};
+ return o}
+/* the boxes of figures above the dashboard (KPIs) and above some charts: each is <div><b>value</b><span>label</span></div> */
+function pstats(sl,el,x,y,maxW,h){if(!el)return;const it=[...el.children].map(d=>{const b=d.querySelector('b'),s=d.querySelector('span');return b?{v:b.textContent.replace(/\s+/g,' ').trim(),l:s?s.textContent.trim():'',c:hexOf(getComputedStyle(b).color)||PC.ink}:null}).filter(Boolean);if(!it.length)return;
+ const gap=0.12,w=Math.min(2.3,(maxW-gap*(it.length-1))/it.length),vs=h>0.8?18:14;
+ it.forEach((t,i)=>sl.text(x+i*(w+gap),y,w,h,ppara(prun(t.v,{sz:t.v.length>16?vs-4:vs,b:1,c:t.c}))+ppara(prun(t.l,{sz:9,c:PC.mute})),{fill:PC.panel,geom:'roundRect',anchor:'ctr',name:'Figure'}))}
+/* a legend line: coloured squares and bold coloured figures kept */
+function plegend(leg,sz){if(!leg)return '';let out='';const walk=n=>{for(const c of n.childNodes){if(c.nodeType==3){const t=c.textContent.replace(/\s+/g,' ');if(t.trim())out+=prun(t,{sz,c:PC.mute})}else if(c.nodeType==1){if(c.tagName=='I')out+=prun('■ ',{sz,c:hexOf(getComputedStyle(c).backgroundColor)||hexOf(getComputedStyle(c).borderTopColor)||PC.nav});else if(c.tagName=='B')out+=prun(c.textContent,{sz,b:1,c:hexOf(getComputedStyle(c).color)||PC.ink});else walk(c)}}};
+ for(const c of leg.childNodes){if(c.nodeType==1){walk(c);out+=prun('      ',{sz})}else if(c.textContent.trim())out+=prun(c.textContent,{sz,c:PC.mute})}return ppara(out)}
+function svgPng(src,w,h,k){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);c.toBlob(b=>b?b.arrayBuffer().then(a=>res(new Uint8Array(a)),rej):rej(new Error('could not draw a chart')),'image/png')};img.onerror=()=>rej(new Error('could not draw a chart'));img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(src)})}
+/* one PNG per row of at most 12 projects, each with the y axis */
+async function chartPngs(svg){const {Hh,L,n}=svgDims(svg),cl=svg.cloneNode(true);cl.querySelectorAll('.hit,.dd').forEach(e=>e.remove());
+ const xs=new XMLSerializer(),inner=[...cl.childNodes].map(c=>xs.serializeToString(c)).join('').replace(/var\(--([\w-]+)\)/g,(_,k)=>cssv(k)),ff=xe(getComputedStyle(document.body).fontFamily).replace(/"/g,"'"),out=[];
+ for(const [i0,m] of chunks(n)){const tail=i0+m>=n?6:0,w=L+m*PCW+tail;
+  out.push({w,h:Hh,png:await svgPng(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${Hh}" viewBox="0 0 ${w} ${Hh}" font-size="11" font-family="${ff}"><rect width="${w}" height="${Hh}" fill="#fff"/><svg x="0" y="0" width="${L}" height="${Hh}" viewBox="0 0 ${L} ${Hh}">${inner}</svg><svg x="${L}" y="0" width="${m*PCW+tail}" height="${Hh}" viewBox="${L+i0*PCW} 0 ${m*PCW+tail} ${Hh}">${inner}</svg></svg>`,w,Hh,2.5)})}
+ return out}
+/* an HTML table (with rowspan and colspan) as a PowerPoint table */
+function ptable(sl,rows,x,y,widths,sz){const grid=[],cells=[];rows.forEach((tr,ri)=>{grid[ri]=grid[ri]||[];let ci=0;for(const td of tr.cells){while(grid[ri][ci])ci++;const cs=td.colSpan||1,rs=Math.min(td.rowSpan||1,rows.length-ri);
+  for(let a=0;a<rs;a++)for(let b=0;b<cs;b++){(grid[ri+a]=grid[ri+a]||[])[ci+b]=a||b?{h:b>0,v:a>0}:{td,cs,rs}}ci+=cs}});
+ const nc=widths.length,rh=0.27,tc=c=>{const st=c.td?getComputedStyle(c.td):null,td=c.td;const span=c.td?(c.cs>1?` gridSpan="${c.cs}"`:'')+(c.rs>1?` rowSpan="${c.rs}"`:''):(c.h?' hMerge="1"':'')+(c.v?' vMerge="1"':'');
+  const al=st?({center:'ctr',right:'r',end:'r'}[st.textAlign]||'l'):'l',bold=st&&(+st.fontWeight>=600||td.tagName=='TH'||!!td.querySelector('b')),fill=st?(td.tagName=='TH'?hexOf(cssv('hdr')):hexOf(st.backgroundColor)):null,ln=s=>`<a:${s} w="6350"><a:solidFill><a:srgbClr val="${PC.line}"/></a:solidFill></a:${s}>`;
+  return `<a:tc${span}><a:txBody><a:bodyPr/><a:lstStyle/>${ppara(td?prun(td.textContent.replace(/\s+/g,' ').trim(),{sz,b:bold,c:hexOf(st.color)||PC.ink}):'',al)}</a:txBody><a:tcPr marL="45720" marR="45720" marT="22860" marB="22860" anchor="ctr">${ln('lnL')+ln('lnR')+ln('lnT')+ln('lnB')}${fill?`<a:solidFill><a:srgbClr val="${fill}"/></a:solidFill>`:'<a:noFill/>'}</a:tcPr></a:tc>`};
+ const body=grid.map(r=>`<a:tr h="${emu(rh)}">${Array.from({length:nc},(_,i)=>tc(r[i]||{h:1})).join('')}</a:tr>`).join('');
+ sl.sh.push(`<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${sl.nid()}" name="Table"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="${emu(x)}" y="${emu(y)}"/><a:ext cx="${emu(widths.reduce((a,b)=>a+b,0))}" cy="${emu(rh*rows.length)}"/></p:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl><a:tblPr firstRow="1"/><a:tblGrid>${widths.map(w=>`<a:gridCol w="${emu(w)}"/>`).join('')}</a:tblGrid>${body}</a:tbl></a:graphicData></a:graphic></p:graphicFrame>`)}
+const SW=13.333,SH=7.5,PM=0.45;
+async function exportPpt(){flash('Building the PowerPoint…');prepExport();
+ try{await new Promise(r=>setTimeout(r,60));
+  const M=reportMeta(),slides=[],foot=sl=>{sl.text(PM,SH-0.42,8,0.3,ppara(prun(M.title+' · '+M.date,{sz:9,c:PC.mute})));sl.text(SW-PM-1.5,SH-0.42,1.5,0.3,ppara(prun(String(slides.length+1),{sz:9,c:PC.mute}),'r'))};
+  const head=(sl,t,sz)=>sl.text(PM,0.32,SW-2*PM,0.55,ppara(prun(t,{sz:sz||20,b:1,c:PC.pt})),{anchor:'b',name:'Title'});
+  /* cover */
+  let sl=pslide();sl.text(PM,0.55,SW-2*PM,0.75,ppara(prun(M.title,{sz:32,b:1,c:PC.nav})),{anchor:'b',name:'Title'});
+  sl.text(PM,1.3,SW-2*PM,0.4,ppara(prun(M.date+' · '+M.units,{sz:14,c:PC.mute})));
+  pstats(sl,document.getElementById('kpis'),PM,1.95,SW-2*PM,1.0);
+  const nl=Math.max(1,M.filters.length)+M.settings.length,fsz=nl>12?10:12;
+  sl.text(PM,3.25,SW-2*PM,Math.min(3.6,0.75+nl*0.4*fsz/12),ppara(prun('Applied filters',{sz:fsz+1,b:1,c:PC.nav}))+(M.filters.length?M.filters:['None']).map(f=>ppara(prun(f,{sz:fsz}))).join('')+ppara(prun(' ',{sz:6}))+ppara(prun('Settings',{sz:fsz+1,b:1,c:PC.nav}))+M.settings.map(f=>ppara(prun(f,{sz:fsz}))).join(''),{line:PC.line,geom:'roundRect',ins:182880,name:'Filters'});
+  foot(sl);slides.push(sl);
+  /* unit type summary grid, about 16 projects a slide, header rows repeated */
+  const HID=S.hid||{};
+  if(S.ut&&!HID.utg){const g=document.getElementById('utg'),tb=g&&g.querySelector('table');if(tb){const all=[...tb.rows],hn=all.findIndex(r=>[...r.cells].some(c=>c.tagName=='TD')),hd=all.slice(0,hn),tail=all.slice(-2),bd=all.slice(hn,-2),per=16,parts=[];for(let i=0;i<bd.length;i+=per)parts.push(bd.slice(i,i+per));if(!parts.length)parts.push([]);
+   const nc=Math.max(...all.map(r=>[...r.cells].reduce((a,c)=>a+(c.colSpan||1),0))),rest=nc-2,cw=Math.max(0.35,(SW-2*PM-3.8)/Math.max(1,rest)),widths=[2.2,1.6,...Array(rest).fill(cw)],sum=widths.reduce((a,b)=>a+b,0),k=Math.min(1,(SW-2*PM)/sum),sz=nc>20?7:nc>11?8:10;
+   parts.forEach((p,i)=>{const s=pslide();head(s,g.querySelector('h2').textContent+(parts.length>1?` (${i+1} of ${parts.length})`:''),18);ptable(s,[...hd,...p,...(i==parts.length-1?tail:[])],PM,1.05,widths.map(w=>w*k),sz);if(i==parts.length-1)s.text(PM,SH-0.85,SW-2*PM,0.4,plegend(g.querySelector('.leg'),9));foot(s);slides.push(s)})}}
+  let lastT='';
+  for(const id of exportIds()){const card=document.getElementById(id),svg=card&&card.querySelector('.sc svg');
+   if(S.ut&&id.split('_')[1]!==lastT){lastT=id.split('_')[1];const u=utHead(lastT),s=pslide();s.text(PM,2.2,SW-2*PM,0.8,ppara(prun(u.title,{sz:30,b:1,c:PC.nav})),{anchor:'b',name:'Title'});s.text(PM,3.0,SW-2*PM,0.4,ppara(prun(u.sub,{sz:14,c:PC.mute})));pstats(s,u.kp,PM,3.65,SW-2*PM,1.0);foot(s);slides.push(s)}
+   if(!svg)continue;
+   const title=card.querySelector('h2').textContent,tb=card.querySelector('.tb'),leg=card.querySelector('.leg'),pngs=await chartPngs(svg);
+   pngs.forEach((c,i)=>{const s=pslide();head(s,title+(pngs.length>1?` (${i+1} of ${pngs.length})`:''));let y=1.0;if(tb){pstats(s,tb,PM,y,SW-2*PM,0.62);y+=0.78}
+    const lh=leg?0.45:0,aw=SW-2*PM,ah=SH-0.55-lh-y-0.1,k=Math.min(aw/c.w,ah/c.h),w=c.w*k,h=c.h*k;
+    s.pic(PM+(aw-w)/2,y+(ah-h)/2,w,h,c.png,title);if(leg)s.text(PM,SH-0.55-lh,aw,lh,plegend(leg,10),{anchor:'ctr',name:'Legend'});foot(s);slides.push(s)})}
+  saveFile('market-scan-'+D.district.replace(/\W+/g,'-').toLowerCase()+'.pptx',makePptx(slides),PMIME);flash('PowerPoint ready: '+slides.length+' slides')}
+ catch(x){console.error(x);flash('PowerPoint export failed: '+(x&&x.message||x))}
+ finally{endPrint()}}
+function makePptx(slides){const W='http://schemas.openxmlformats.org/',NS=`xmlns:a="${W}drawingml/2006/main" xmlns:r="${W}officeDocument/2006/relationships" xmlns:p="${W}presentationml/2006/main"`,X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',R=W+'officeDocument/2006/relationships/',CT='application/vnd.openxmlformats-officedocument.',
+ rels=l=>X+`<Relationships xmlns="${W}package/2006/relationships">`+l.map(([id,t,tg])=>`<Relationship Id="${id}" Type="${R}${t}" Target="${tg}"/>`).join('')+'</Relationships>',
+ grp='<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>',
+ sc=v=>`<a:srgbClr val="${v}"/>`,ph='<a:solidFill><a:schemeClr val="phClr"/></a:solidFill>',fnt=`<a:latin typeface="${PFONT}"/><a:ea typeface=""/><a:cs typeface=""/>`;
+ const theme=X+`<a:theme xmlns:a="${W}drawingml/2006/main" name="Marakez"><a:themeElements><a:clrScheme name="Marakez"><a:dk1>${sc('000000')}</a:dk1><a:lt1>${sc('FFFFFF')}</a:lt1><a:dk2>${sc(PC.nav)}</a:dk2><a:lt2>${sc(PC.panel)}</a:lt2><a:accent1>${sc(PC.nav)}</a:accent1><a:accent2>${sc(PC.org)}</a:accent2><a:accent3>${sc('2E7D5B')}</a:accent3><a:accent4>${sc(PC.mute)}</a:accent4><a:accent5>${sc('7DA2FF')}</a:accent5><a:accent6>${sc('FF9A4D')}</a:accent6><a:hlink>${sc(PC.nav)}</a:hlink><a:folHlink>${sc(PC.mute)}</a:folHlink></a:clrScheme><a:fontScheme name="Marakez"><a:majorFont>${fnt}</a:majorFont><a:minorFont>${fnt}</a:minorFont></a:fontScheme><a:fmtScheme name="Marakez"><a:fillStyleLst>${ph+ph+ph}</a:fillStyleLst><a:lnStyleLst>${`<a:ln w="9525">${ph}</a:ln>`.repeat(3)}</a:lnStyleLst><a:effectStyleLst>${'<a:effectStyle><a:effectLst/></a:effectStyle>'.repeat(3)}</a:effectStyleLst><a:bgFillStyleLst>${ph+ph+ph}</a:bgFillStyleLst></a:fmtScheme></a:themeElements><a:objectDefaults/><a:extraClrSchemeLst/></a:theme>`;
+ const lvl=sz=>`<a:lvl1pPr><a:defRPr sz="${sz}"><a:latin typeface="${PFONT}"/></a:defRPr></a:lvl1pPr>`;
+ const files=[
+  ['[Content_Types].xml',X+`<Types xmlns="${W}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/ppt/presentation.xml" ContentType="${CT}presentationml.presentation.main+xml"/><Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="${CT}presentationml.slideMaster+xml"/><Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="${CT}presentationml.slideLayout+xml"/><Override PartName="/ppt/theme/theme1.xml" ContentType="${CT}theme+xml"/><Override PartName="/ppt/presProps.xml" ContentType="${CT}presentationml.presProps+xml"/><Override PartName="/ppt/viewProps.xml" ContentType="${CT}presentationml.viewProps+xml"/><Override PartName="/ppt/tableStyles.xml" ContentType="${CT}presentationml.tableStyles+xml"/>`+slides.map((_,i)=>`<Override PartName="/ppt/slides/slide${i+1}.xml" ContentType="${CT}presentationml.slide+xml"/>`).join('')+'</Types>'],
+  ['_rels/.rels',rels([['rId1','officeDocument','ppt/presentation.xml']])],
+  ['ppt/presentation.xml',X+`<p:presentation ${NS} saveSubsetFonts="1"><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:sldIdLst>`+slides.map((_,i)=>`<p:sldId id="${256+i}" r:id="rId${i+2}"/>`).join('')+`</p:sldIdLst><p:sldSz cx="12192000" cy="6858000"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>`],
+  ['ppt/_rels/presentation.xml.rels',rels([['rId1','slideMaster','slideMasters/slideMaster1.xml'],...slides.map((_,i)=>['rId'+(i+2),'slide','slides/slide'+(i+1)+'.xml']),['rId'+(slides.length+2),'theme','theme/theme1.xml'],['rId'+(slides.length+3),'presProps','presProps.xml'],['rId'+(slides.length+4),'viewProps','viewProps.xml'],['rId'+(slides.length+5),'tableStyles','tableStyles.xml']])],
+  ['ppt/presProps.xml',X+`<p:presentationPr ${NS}/>`],
+  ['ppt/viewProps.xml',X+`<p:viewPr ${NS}><p:gridSpacing cx="76200" cy="76200"/></p:viewPr>`],
+  ['ppt/tableStyles.xml',X+`<a:tblStyleLst xmlns:a="${W}drawingml/2006/main" def="{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}"/>`],
+  ['ppt/theme/theme1.xml',theme],
+  ['ppt/slideMasters/slideMaster1.xml',X+`<p:sldMaster ${NS}><p:cSld><p:bg><p:bgRef idx="1001"><a:schemeClr val="bg1"/></p:bgRef></p:bg><p:spTree>${grp}</p:spTree></p:cSld><p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/><p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst><p:txStyles><p:titleStyle>${lvl(3200)}</p:titleStyle><p:bodyStyle>${lvl(1800)}</p:bodyStyle><p:otherStyle>${lvl(1800)}</p:otherStyle></p:txStyles></p:sldMaster>`],
+  ['ppt/slideMasters/_rels/slideMaster1.xml.rels',rels([['rId1','slideLayout','../slideLayouts/slideLayout1.xml'],['rId2','theme','../theme/theme1.xml']])],
+  ['ppt/slideLayouts/slideLayout1.xml',X+`<p:sldLayout ${NS} type="blank" preserve="1"><p:cSld name="Blank"><p:spTree>${grp}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>`],
+  ['ppt/slideLayouts/_rels/slideLayout1.xml.rels',rels([['rId1','slideMaster','../slideMasters/slideMaster1.xml']])]];
+ let img=0;slides.forEach((s,i)=>{const r=[['rId1','slideLayout','../slideLayouts/slideLayout1.xml']];
+  s.imgs.forEach((b,j)=>{img++;files.push(['ppt/media/image'+img+'.png',b]);r.push(['rId'+(j+2),'image','../media/image'+img+'.png'])});
+  files.push(['ppt/slides/slide'+(i+1)+'.xml',X+`<p:sld ${NS}><p:cSld><p:spTree>${grp}${s.sh.join('')}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>`],['ppt/slides/_rels/slide'+(i+1)+'.xml.rels',rels(r)])});
+ return zip(files)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ppt]');if(b)exportPpt()});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-xl]');if(b)exportExcel(b.dataset.xl)});
 render();loadGroups();
 </script></body></html>
