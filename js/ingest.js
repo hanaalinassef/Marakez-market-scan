@@ -32,19 +32,56 @@ function ymd(v) {
 const titleIfLower = s => s && s === s.toLowerCase() ? s.replace(/\b\w/g, c => c.toUpperCase()) : s;
 const round2 = v => Math.round(v * 100) / 100;
 
+/* ---------- payment plans sheet (Nawy Radar "Raw Payment Plans") ---------- */
+export const PLAN_COLS = { id: 'Payment Plan ID', project: 'Project Name', phase: 'Phase Name', cat: 'Property Category', delivery: 'Delivery Type',
+  ptype: 'Payment Type', itype: 'Installment Type', disc: 'Discount', dp: 'Down Payment', m1: '1 Months', m3: '3 Months', m6: '6 Months',
+  bulk: 'Total Bulk Payments %', delpay: 'Delivery Payment', years: 'Installment Years', maint: 'Maintenance', developer: 'Developer Name', district: 'Districts' };
+export const isPlansHead = head => ['Project Name', 'Down Payment', 'Installment Years'].every(c => head.includes(c)) && (head.includes('Payment Plan ID') || head.includes('Payment Type'));
+const key = s => txt(s).toLowerCase().replace(/\s+/g, ' ');
+// one row per plan; percentages kept in percent points (a sheet of fractions, 0.1 for 10%, is scaled up)
+export function parsePlans(rows, head) {
+  const has = n => head.includes(n), g = (r, k) => has(PLAN_COLS[k]) ? r[PLAN_COLS[k]] : '';
+  const P = [];
+  for (const r of rows) {
+    const project = txt(g(r, 'project')), years = num(g(r, 'years')), dp = num(String(g(r, 'dp')).replace('%', ''));
+    if (!project || years == null || dp == null) continue;
+    const n = k => num(String(g(r, k)).replace('%', ''));
+    P.push({ id: txt(g(r, 'id')), project, phase: txt(g(r, 'phase')), cat: txt(g(r, 'cat')), delivery: txt(g(r, 'delivery')), ptype: txt(g(r, 'ptype')), itype: txt(g(r, 'itype')),
+      disc: n('disc'), dp, m1: n('m1'), m3: n('m3'), m6: n('m6'), bulk: n('bulk'), delpay: n('delpay'), years, maint: n('maint'), developer: txt(g(r, 'developer')), district: txt(g(r, 'district')) });
+  }
+  if (P.length && P.every(p => p.dp <= 1)) for (const p of P) for (const k of ['disc', 'dp', 'm1', 'm3', 'm6', 'bulk', 'delpay', 'maint']) if (p[k] != null) p[k] = round2(p[k] * 100);
+  return P;
+}
+const unitFamily = ptype => COMMERCIAL.test(ptype) ? 'commercial' : /town|twin|villa|duplex villa|standalone/i.test(ptype) ? 'single family' : 'multi family';
+const PTYPE_RANK = { original: 0, offer: 1 };
+export function plansIndex(P) { const m = new Map(); for (const p of P) { const k = key(p.project); if (!m.has(k)) m.set(k, []); m.get(k).push(p); } return m; }
+// the plan behind a unit's price at y years: same project, then same phase, family, nearest length, delivery type, Original before Offer before Cash Discount, Equal installments
+const lexLess = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] < b[i]; return false; };
+function matchPlan(list, u, y) {
+  let best = null, bk = null;
+  for (const p of list) {
+    const k = [key(p.phase) !== key(u.phase) ? 1 : 0, key(p.cat) !== u.fam ? 1 : 0, Math.abs(p.years - y), key(p.delivery) !== key(u.delivery) ? 1 : 0,
+      PTYPE_RANK[key(p.ptype)] ?? 2, key(p.itype) === 'equal' ? 0 : 1, p.dp];
+    if (!bk || lexLess(k, bk)) { best = p; bk = k; }
+  }
+  if (!best) return null;
+  return { p: best, lvl: bk[0] || bk[1] ? 2 : bk[2] ? 1 : 0 };
+}
+
 /* ---------- rows -> units ---------- */
-export function parseUnits(rows, head, { cat, usdRate }) {
+export function parseUnits(rows, head, { cat, usdRate, plans = null, stats = {} }) {
+  const PI = plans ? plansIndex(plans) : null;
   const has = n => head.includes(n), pick = (...ns) => ns.find(has);
   const C = {
     id: pick('Detailed Property ID'), district: pick('Districts', 'District'), zone: pick('Zone'), subzone: pick('Sub zone', 'Sub Zone'),
     developer: pick('Developer Name'), project: pick('Project Name'), phase: pick('Phase Name'), subphase: pick('Sub Phase'),
     ptype: pick('Property Type'), position: pick('Unit Position'), finishing: pick('Finishing Status'), delivery: pick('Delivery Type'),
-    floor: pick('Floor Number'), beds: pick('Number Of Bedrooms'), baths: pick('Number Of Bathrooms'), bua: pick('Gross BUA'),
+    floor: pick('Floor Number'), beds: pick('Number Of Bedrooms', 'No. of Bedrooms'), baths: pick('Number Of Bathrooms', 'No. of Bathrooms'), bua: pick('Gross BUA'),
     roof: pick('Roof Area'), garden: pick('Garden Area'), land: pick('Land Area'),
     total: pick('Min Total Unit Price', 'Standard Total Price'), sqm: pick('Min SQM Price', 'Price/Sqm'),
-    years: pick('Min Installment Years'), dp: pick('Min Down Payment'), maxtotal: pick('Max Total Unit Price'),
+    years: pick('Min Installment Years'), dp: pick('Min Down Payment'), maxtotal: pick('Max Total Unit Price', 'Max Unit Price'),
     maxyears: pick('Max Installment Years'), maxdp: pick('Max Down Payment'), curr: pick('Currency', 'Original Currency'),
-    ready: pick('Ready By'), maint: pick('Maintenance'), storage: pick('Has Storage Unit'), cash: pick('Cash Price'),
+    ready: pick('Ready By'), maint: pick('Maintenance'), storage: pick('Has Storage Unit'), cash: pick('Cash Price', 'Cash Discount Price'),
   };
   const planCols = head.map(h => [h, (h.match(/^Installment Years (\d+) Price$/) || [])[1]]).filter(x => x[1]).map(([h, y]) => [h, +y]).sort((a, b) => a[1] - b[1]);
   const g = (r, k) => C[k] ? r[C[k]] : '';
@@ -60,15 +97,28 @@ export function parseUnits(rows, head, { cat, usdRate }) {
     total *= fx;
     let sqm = num(g(r, 'sqm')); sqm = sqm != null ? sqm * fx : bua > 0 ? total / bua : null;
     const mt = num(g(r, 'maxtotal')), maxtotal = mt != null ? mt * fx : total;
-    const years = num(g(r, 'years')), maxyears = num(g(r, 'maxyears')) ?? years;
-    const dp = pct(g(r, 'dp')), maxdp = pct(g(r, 'maxdp')) ?? dp;
     const cashRaw = num(g(r, 'cash')), cash = cashRaw != null ? cashRaw * fx : null;
     const ready = ymd(g(r, 'ready'));
-    // payment plans: [years, price, down payment %], down payment interpolated between the shortest and longest plan
-    const dpAt = y => { if (!(maxyears > years) || dp == null || maxdp == null) return dp ?? 0; if (y <= years) return dp; if (y >= maxyears) return maxdp; return round2(dp + (maxdp - dp) * (y - years) / (maxyears - years)); };
+    // plan lengths this unit is priced at ("Installment Years N Price"), with prices
+    const offered = planCols.map(([h, y]) => [y, num(r[h])]).filter(x => x[1] != null && x[1] > 0).map(([y, p]) => [y, p * fx]);
+    // a sheet without Min Installment Years (Nawy Radar V3): the standard plan is the offered plan priced at the total price (longest such), else the longest
+    let years = num(g(r, 'years')), maxyears = num(g(r, 'maxyears'));
+    if (years == null && offered.length) { const same = offered.filter(o => Math.abs(o[1] - total) < 1); years = (same.length ? same : offered).at(-1)[0]; }
+    if (maxyears == null) maxyears = offered.length ? Math.max(years ?? 0, offered.at(-1)[0]) : years;
+    let dp = pct(g(r, 'dp')), maxdp = pct(g(r, 'maxdp'));
+    // down payment of each plan length: from the payment plans sheet when given, else interpolated between the shortest and longest plan
+    const list = PI && PI.get(key(project)), mu = { phase: txt(g(r, 'phase')), fam: unitFamily(ptype), delivery: txt(g(r, 'delivery')) };
+    const matched = new Map(); let worst = -1;
+    if (list) for (const y of new Set([...offered.map(o => o[0]), ...(years != null ? [years] : []), ...(maxyears != null ? [maxyears] : [])])) {
+      if (!(y > 0)) continue; const m = matchPlan(list, mu, y); if (m) { matched.set(y, m.p); worst = Math.max(worst, m.lvl); } }
+    if (dp == null && years != null) dp = years > 0 ? matched.get(years)?.dp ?? null : 100;
+    if (maxdp == null) maxdp = maxyears > 0 ? matched.get(maxyears)?.dp ?? dp : maxyears === 0 ? 100 : dp;
+    if (PI) { const q = !list ? 'none' : !offered.length && years == null ? 'none' : ['exact', 'nearest', 'project'][Math.max(0, worst)]; stats[q] = (stats[q] || 0) + 1; }
+    const dpAt = y => { if (matched.has(y)) return matched.get(y).dp; if (!(maxyears > years) || dp == null || maxdp == null) return dp ?? 0; if (y <= years) return dp; if (y >= maxyears) return maxdp; return round2(dp + (maxdp - dp) * (y - years) / (maxyears - years)); };
+    // payment plans: [years, price, down payment %]
     const plans = [];
     if (cash != null) plans.push([0, Math.round(cash), 100]);
-    for (const [h, y] of planCols) { const p = num(r[h]); if (p != null) plans.push([y, Math.round(p * fx), dpAt(y)]); }
+    for (const [y, p] of offered) plans.push([y, Math.round(p), dpAt(y)]);
     if (!planCols.length && years != null) { plans.push([years, Math.round(total), dp ?? 0]); if (maxyears > years) plans.push([maxyears, Math.round(maxtotal), maxdp ?? 0]); }
     const position = txt(g(r, 'position')), delivery = txt(g(r, 'delivery'));
     units.push({
@@ -155,7 +205,7 @@ const sortVals = vals => { const n = vals.filter(isNumStr), o = vals.filter(v =>
 const colVal = (u, c) => c === 'Developer Name' ? u.developer : c === 'Project Name' ? u.project : c === 'Property Type' ? u.ptype : c === 'Finishing Status' ? u.finishing || '-'
   : c === 'Min Installment Years' ? String(u.years ?? 0) : c === 'Max Installment Years' ? String(u.maxyears ?? u.years ?? 0) : u.P[c] ?? '-';
 
-export function buildPricingData(units, district, tplD) {
+export function buildPricingData(units, district, tplD, planSheet = null) {
   const distinct = c => new Set(units.map(u => colVal(u, c))).size;
   const base = BASE.filter(c => c !== 'Number Of Bedrooms' || units.some(u => u.P['Number Of Bedrooms'] !== '-'));
   const extra = EXTRA.filter(c => { const n = distinct(c); return c === 'Sub zone' ? n >= 2 : n >= 2 && n <= 60; });
@@ -167,7 +217,19 @@ export function buildPricingData(units, district, tplD) {
   const rows = units.map(u => [...cols.map(c => ix[c].get(colVal(u, c))), u.sqm ?? 0, u.total, u.years ?? 0, u.dp ?? 0, u.bua ?? -1, u.maxtotal ?? u.total]);
   const plans = units.map(u => u.plans || []);
   const planYears = [...new Set(plans.flat().map(p => p[0]))].sort((a, b) => a - b);
-  return { defaults: tplD.defaults, extra: units.map(u => [u.id, u.P.phase, u.P.subphase, u.P.land]), cols, main, more, dict, rows, cur: 'EGP', bands: tplD.bands, district, npv: tplD.npv ?? 16, plans, planYears };
+  // every plan each project offers (payment plans sheet): [phase, family, delivery, payment type, installment type, discount, down payment, 1, 3, 6 months, bulk, delivery payment, years, maintenance]
+  let pp;
+  if (planSheet) {
+    const PI = plansIndex(planSheet), com = units.some(u => u.category === 'commercial'), res = units.some(u => u.category === 'residential'); pp = {};
+    for (const name of new Set(units.map(u => u.project))) {
+      const list = (PI.get(key(name)) || []).filter(p => key(p.cat) === 'commercial' ? com : res), seen = new Set(), out = [];
+      for (const p of list) { const row = [p.phase, p.cat, p.delivery, p.ptype, p.itype, p.disc, p.dp, p.m1, p.m3, p.m6, p.bulk, p.delpay, p.years, p.maint];
+        const k = JSON.stringify(row); if (!seen.has(k)) { seen.add(k); out.push(row); } }
+      out.sort((a, b) => a[0].localeCompare(b[0]) || a[12] - b[12] || a[6] - b[6]);
+      if (out.length) pp[name] = out;
+    }
+  }
+  return { ...(pp ? { pp } : {}), defaults: tplD.defaults, extra: units.map(u => [u.id, u.P.phase, u.P.subphase, u.P.land]), cols, main, more, dict, rows, cur: 'EGP', bands: tplD.bands, district, npv: tplD.npv ?? 16, plans, planYears };
 }
 export function pricingPage(template, D) {
   const L = template.split('\n'), i = L.findIndex(l => l.startsWith('const D='));
@@ -193,9 +255,9 @@ async function removeOld(paths) { // best effort: superseded files nobody points
 const stamp = () => new Date().toISOString().replace(/\D/g, '').slice(0, 14);
 
 /* ---------- the whole run ---------- */
-export async function ingest({ rows, head, file, cat, date, usdRate, progress = () => {} }) {
+export async function ingest({ rows, head, file, cat, date, usdRate, plansFile = null, plans = null, progress = () => {} }) {
   progress('Reading the units…');
-  const units = parseUnits(rows, head, { cat, usdRate });
+  const match = {}, units = parseUnits(rows, head, { cat, usdRate, plans, stats: match });
   if (!units.length) throw new Error(`No ${cat === 'both' ? '' : cat + ' '}units with a project name and a price were found.`);
   const usd = units.filter(u => u.curr === 'USD').length;
   if (usd && !(usdRate > 0)) throw new Error(`${usd} units are priced in USD: enter the EGP per USD rate.`);
@@ -215,6 +277,13 @@ export async function ingest({ rows, head, file, cat, date, usdRate, progress = 
   progress('Saving the raw sheet to the bank…');
   const rawPath = `raw/${date}_${cat}_${ts}_${file.name.replace(/[^\w.\-() ]+/g, '_')}`;
   await write(rawPath, file, file.type || 'application/octet-stream');
+  let plansEntry = entry0 && entry0.plans || null;
+  if (plans && plansFile) {
+    progress('Saving the payment plans sheet to the bank…');
+    const pPath = `raw/${date}_plans_${ts}_${plansFile.name.replace(/[^\w.\-() ]+/g, '_')}`;
+    await write(pPath, plansFile, plansFile.type || 'application/octet-stream');
+    plansEntry = { file: plansFile.name, raw: pPath, plans: plans.length, projects: new Set(plans.map(p => p.project)).size };
+  }
 
   progress('Building the snapshot…');
   const snapPath = `snapshots/${date}_${ts}.json`;
@@ -229,6 +298,7 @@ export async function ingest({ rows, head, file, cat, date, usdRate, progress = 
     cat: cats.has('both') || (cats.has('residential') && cats.has('commercial')) ? 'both' : [...cats][0],
     units: all.length, projects: new Set(all.map(u => u.project)).size, developers: new Set(all.map(u => u.developer)).size,
   };
+  if (plansEntry) entry.plans = plansEntry;
   if (usdAll) entry.fx = usd ? { USD: usdRate, as_of: new Date().toLocaleDateString('en-CA'), source: 'Rate entered at upload', usd_units: usdAll } : (entry0 && entry0.fx);
   const newIndex = [...index.filter(e => e.date !== date), entry].sort((a, b) => b.date.localeCompare(a.date));
 
@@ -258,7 +328,7 @@ export async function ingest({ rows, head, file, cat, date, usdRate, progress = 
         for (const [d, us] of groups) {
           progress(`Building the ${m} Pricing page for ${d}…`);
           const f = `pricing/${m}-${slug(d)}_${ts}.html`;
-          await write(f, pricingPage(template, buildPricingData(us, d, tplD)), 'text/plain');
+          await write(f, pricingPage(template, buildPricingData(us, d, tplD, plans)), 'text/plain');
           made.push({ district: d, market: m, file: f, snapshot: date, note: `${us.length} units; ${new Set(us.map(u => u.project)).size} projects; ${new Set(us.map(u => u.developer)).size} developers; ${us.filter(u => u.cash != null).length} cash units` });
         }
       }
@@ -275,5 +345,5 @@ export async function ingest({ rows, head, file, cat, date, usdRate, progress = 
   await catalogSet('index', newIndex); // last: the new snapshot appears only once everything is saved
   await removeOld([...dropped, trends0 && trends0.file, entry0 && entry0.file !== snapPath && 'data/' + entry0.file]);
   clearFileCache();
-  return { entry, pricingNote, units: units.length };
+  return { entry, pricingNote, units: units.length, match: plans ? match : null };
 }

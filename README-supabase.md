@@ -38,6 +38,7 @@ ES modules don't run from `file://`, so open it through a web server, e.g. `pyth
 
 ## Known limits
 - Any approved member can upload a raw sheet on Raw Data. The browser builds the snapshot, trends and Pricing pages (`js/ingest.js`) and saves them to the `market-data` bucket under new, time-stamped paths; the list of snapshots, Pricing pages and the current trends file is kept in the `market_catalog` table, switched only after every file is saved. Keep the tab open until it says Ready.
+- A Nawy Radar payment plans sheet can go with a raw sheet (optional, or found in the same workbook). Each unit's plan lengths get the down payment of the closest matching plan (same project, then phase, single or multi family, nearest length, delivery type, Original before Offer before Cash Discount), and every plan a project offers is added to its Pricing pages (payment plans Table view and info card). The sheet is kept in the bank and noted on the snapshot's index entry as `plans`.
 - Only admins can delete stored files, so files replaced by a member's upload stay in the bucket (harmless; an admin's later upload tidies them).
 
 ## Notifications

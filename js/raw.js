@@ -3,7 +3,7 @@ import { renderTab } from './main.js';
 import { S, fxNote, getJSON, isCom, loadSnapshot, npvFactor } from './state.js';
 import { $, COMMERCIAL, esc, fmtInt, h } from './util.js';
 import { Auth } from './auth.js';
-import { ingest } from './ingest.js';
+import { ingest, isPlansHead, parsePlans } from './ingest.js';
 import { sb } from './supabase.js';
 import { BUCKET } from './bundle.js';
 
@@ -46,23 +46,24 @@ export const REQ = [ // column checks for a new raw sheet: [label, accepted name
   ['Listing ID', ['Detailed Property ID'], 'absorption (matching units between sheets)', false],
 ];
 export const mb = b => (b / 1048576).toFixed(b < 1048576 ? 2 : 1) + ' MB';
-export const UP = { res: true, com: false, file: null, ws: null, rows: null, head: null, usd: 0, rate: '', date: '', checks: null, busy: false, msg: '' };
+export const UP = { res: true, com: false, file: null, ws: null, rows: null, head: null, usd: 0, rate: '', date: '', checks: null, busy: false, msg: '',
+  pfile: null, plans: null, pmsg: '' }; // optional payment plans sheet
 export function loadSheetJS() {
   if (window.XLSX) return Promise.resolve();
   return new Promise((ok, no) => { const sc = h('script', { src: 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js' }); sc.onload = ok; sc.onerror = () => no(new Error('Could not load the Excel reader')); document.head.append(sc); });
 }
-export const CATL = { residential: 'Residential', commercial: 'Commercial', both: 'Residential + Commercial' };
+export const CATL = { residential: 'Residential', commercial: 'Commercial', both: 'Residential + Commercial', plans: 'Payment plans' };
 export function renderBank() {
   const el = $('#rawBank'); if (!el) return;
   if (!$('#upStrip', el)) el.innerHTML = `<div class="card upstrip" id="upStrip"></div><div class="card" id="bankCard" style="margin-bottom:18px"></div>`;
   renderUpload();
   const f = S.bankCat || 'all';
-  const items = S.index.flatMap((s, i) => (s.sources || [{ file: s.source, raw: s.raw, cat: s.cat || 'residential' }]).map(x => ({ ...x, date: s.date, i, latest: i === 0 })))
-    .filter(x => f === 'all' || x.cat === f || x.cat === 'both');
+  const items = S.index.flatMap((s, i) => [...(s.sources || [{ file: s.source, raw: s.raw, cat: s.cat || 'residential' }]), ...(s.plans ? [{ file: s.plans.file, raw: s.plans.raw, cat: 'plans' }] : [])].map(x => ({ ...x, date: s.date, i, latest: i === 0 })))
+    .filter(x => f === 'all' || x.cat === f || x.cat === 'both' || x.cat === 'plans');
   $('#bankCard').innerHTML = `<div class="ch"><h2>DATA BANK</h2><div class="r"><span class="note">${items.length} sheet${items.length === 1 ? '' : 's'}</span><span class="seg sm">${[['all', 'All'], ['residential', 'Residential'], ['commercial', 'Commercial']].map(([v, l]) => `<button data-bc="${v}" class="${f === v ? 'on' : ''}">${l}</button>`).join('')}</span></div></div>
     <div class="tw" style="max-height:300px"><table><thead><tr><th>Snapshot</th><th>Category</th><th>Source sheet</th><th></th></tr></thead><tbody>${items.map(x => `<tr${S.snap && x.date === S.snap.date ? ' class="base"' : ''}><td><b>${esc(x.date)}</b>${x.latest ? ' <span class="chip" style="padding:1px 8px">latest</span>' : ''}</td><td><span class="cat ${x.cat}">${CATL[x.cat] || x.cat}</span></td><td>${esc(x.file || '')}</td>
       <td><a class="lnk" data-view="${x.i}">View</a>${x.raw ? ` · <a class="lnk" data-dl="${esc(x.raw)}" data-name="${esc(x.file || '')}">Download</a>` : ''}</td></tr>`).join('') || `<tr><td colspan="4" class="note">No ${f} sheets in the bank yet.</td></tr>`}</tbody></table></div>
-    <p class="note" style="margin:8px 0 0">Every sheet stays in the bank. A residential and a commercial sheet with the same date are combined into one snapshot. Trends &amp; Absorption compares snapshots once there are two or more.</p>`;
+    <p class="note" style="margin:8px 0 0">Every sheet stays in the bank. A residential and a commercial sheet with the same date are combined into one snapshot. A payment plans sheet uploaded with a raw sheet gives every plan its down payment and the plan details in Pricing. Trends &amp; Absorption compares snapshots once there are two or more.</p>`;
   el.querySelectorAll('[data-bc]').forEach(b => b.onclick = () => { S.bankCat = b.dataset.bc; renderBank(); });
   el.querySelectorAll('[data-dl]').forEach(a => a.onclick = async () => { // original sheets are kept in the private bucket
     const { data, error } = await sb.storage.from(BUCKET).download(a.dataset.dl);
@@ -84,16 +85,54 @@ export function renderUpload() {
     ${needRate ? `<label class="note" title="${UP.usd} units are priced in USD; they are converted to EGP at this rate">EGP per USD <input type="number" class="inp" id="upRate" min="1" step="0.01" value="${esc(UP.rate)}" style="width:80px"></label>` : ''}
     <button class="btn sm" id="upGo" ${c && c.ok && UP.date && cat && !UP.busy && (!needRate || +UP.rate > 0) ? '' : 'disabled'}>${UP.busy ? 'Uploading…' : 'Upload'}</button>
    </div>
-   ${c ? `<div class="upk"><span><b>${fmtInt(c.rows)}</b> units · <b>${fmtInt(c.projects)}</b> projects · <b>${fmtInt(c.developers)}</b> developers · <b>${c.districts}</b> districts</span>${c.cols.map(([l, ok, why, req]) => `<span class="ck ${ok ? 'ok' : req ? 'bad' : 'warn'}" title="${ok ? 'found' : (req ? 'missing: needed for ' : 'missing: affects ') + esc(why)}">${ok ? '✓' : req ? '✗' : '!'} ${l}</span>`).join('')}</div>` : ''}
+   <div class="ups upp">
+    <span class="note" style="font-weight:700">Payment plans sheet <span style="font-weight:400">(optional)</span></span>
+    <label class="btn ghost sm" style="cursor:pointer">${UP.pfile ? 'Change' : 'Choose file'}<input type="file" id="upPlans" accept=".xlsx,.xls,.csv" hidden></label>
+    <span class="note upf">${UP.pfile ? `${esc(UP.pfile.name)} · ${mb(UP.pfile.size)}` : 'Nawy Radar Raw Payment Plans, for down payments and plan details'}</span>
+    ${UP.pfile ? '<a class="lnk" id="upPlansX">Remove</a>' : ''}
+    ${planCover()}
+   </div>
+   ${UP.pmsg ? `<p class="note" style="margin:4px 0 0">${UP.pmsg}</p>` : ''}
+   ${c ? `<div class="upk"><span><b>${fmtInt(c.rows)}</b> units · <b>${fmtInt(c.projects)}</b> projects · <b>${fmtInt(c.developers)}</b> developers · <b>${c.districts}</b> districts</span>${c.cols.map(([l, ok, why, req]) => (!ok && UP.plans && /down payment|installment/i.test(l) ? [l + ' (plans sheet)', true, why, req] : [l, ok, why, req])).map(([l, ok, why, req]) => `<span class="ck ${ok ? 'ok' : req ? 'bad' : 'warn'}" title="${ok ? 'found' : (req ? 'missing: needed for ' : 'missing: affects ') + esc(why)}">${ok ? '✓' : req ? '✗' : '!'} ${l}</span>`).join('')}</div>` : ''}
    ${clash ? `<p class="note" style="color:var(--org);margin:6px 0 0">The bank already has a ${CATL[cat].toLowerCase()} sheet for ${esc(UP.date)}. Uploading replaces it.</p>` : ''}
    ${c && !cat ? '<p class="note" style="color:var(--org);margin:6px 0 0">Tick Residential, Commercial or both.</p>' : ''}
    ${UP.msg ? `<div class="summary" style="margin:8px 0 0;padding:8px 12px">${UP.msg}</div>` : ''}`;
   $('#upFile', el).onchange = e => checkFile(e.target.files[0]);
+  $('#upPlans', el).onchange = e => checkPlans(e.target.files[0]);
+  if ($('#upPlansX', el)) $('#upPlansX', el).onclick = () => { Object.assign(UP, { pfile: null, plans: null, pmsg: '' }); renderUpload(); };
   $('#upDate', el).onchange = e => { UP.date = e.target.value; renderUpload(); };
   $('#upRes', el).onchange = e => { UP.res = e.target.checked; renderUpload(); };
   $('#upCom', el).onchange = e => { UP.com = e.target.checked; renderUpload(); };
   if ($('#upRate', el)) $('#upRate', el).oninput = e => { UP.rate = e.target.value; const b = $('#upGo', el); if (b && UP.checks && UP.checks.ok && UP.date && upCat() && !UP.busy) b.disabled = !(+UP.rate > 0); };
   $('#upGo', el).onclick = doUpload;
+}
+// how much of the units sheet the plans sheet covers (by project name)
+function planCover() {
+  if (!UP.plans) return '';
+  const pr = new Set(UP.plans.map(p => p.project.trim().toLowerCase()));
+  let txt = `<b>${fmtInt(UP.plans.length)}</b> plans · <b>${fmtInt(pr.size)}</b> projects`;
+  if (UP.rows) { const pk = UP.head.includes('Project Name') ? 'Project Name' : null, us = pk ? UP.rows.filter(r => String(r[pk]).trim()) : [];
+    const hit = us.filter(r => pr.has(String(r[pk]).trim().toLowerCase())).length, pct = us.length ? Math.round(100 * hit / us.length) : 0;
+    txt += ` · <span class="ck ${pct >= 90 ? 'ok' : 'warn'}" title="units whose project has at least one plan in the plans sheet">${pct >= 90 ? '✓' : '!'} covers ${pct}% of units</span>`; }
+  return `<span class="note">${txt}</span>`;
+}
+async function readBook(f) { await loadSheetJS(); return XLSX.read(await f.arrayBuffer(), { type: 'array', cellDates: true }); }
+const headOf = ws => (XLSX.utils.sheet_to_json(ws, { header: 1, range: 0 })[0] || []).map(x => String(x).trim());
+function plansFromBook(wb) {
+  for (const n of wb.SheetNames) { const ws = wb.Sheets[n], head = headOf(ws); if (isPlansHead(head)) return parsePlans(XLSX.utils.sheet_to_json(ws, { defval: '' }).map(r => trimKeys(r)), head); }
+  return null;
+}
+const trimKeys = r => { const o = {}; for (const k in r) o[k.trim()] = r[k]; return o; };
+export async function checkPlans(f, wb) {
+  if (!f) return;
+  Object.assign(UP, { pfile: f, plans: null, pmsg: 'Reading the payment plans…' }); renderUpload();
+  try {
+    const P = plansFromBook(wb || await readBook(f));
+    if (!P) throw new Error('No sheet in this file has the payment plan columns (Project Name, Down Payment, Installment Years, Payment Type).');
+    if (!P.length) throw new Error('The payment plans sheet has no plans with a down payment and installment years.');
+    Object.assign(UP, { plans: P, pmsg: '' });
+  } catch (e) { Object.assign(UP, { pfile: null, plans: null, pmsg: '<b>Could not use the payment plans file.</b> ' + esc(e.message) }); }
+  renderUpload();
 }
 export async function checkFile(f) {
   if (!f) return;
@@ -111,6 +150,7 @@ export async function checkFile(f) {
     const ptk = col(['Property Type']), types = ptk ? data.map(r => String(r[ptk])) : [], isCom = t => COMMERCIAL.test(t);
     UP.res = !types.length || types.some(t => t && !isCom(t)); UP.com = types.some(isCom);
     UP.ws = pick.ws; UP.rows = data; UP.head = pick.head;
+    if (!UP.plans) { const P = plansFromBook(wb); if (P && P.length) Object.assign(UP, { pfile: f, plans: P, pmsg: 'Payment plans found in the same workbook.' }); }
     const ck = col(['Currency', 'Original Currency']); UP.usd = ck ? data.filter(r => String(r[ck]).trim() === 'USD').length : 0;
     if (UP.usd && !UP.rate) UP.rate = String((S.index.find(e => e.fx && e.fx.USD) || {}).fx?.USD || '');
     UP.checks = { sheet: pick.n, rows: data.length, projects: uniq('Project Name'), developers: uniq('Developer Name'), districts: uniq(col(['Districts', 'District'])), cols, ok: cols.every(c => c[1] || !c[3]) && data.length > 0 };
@@ -125,10 +165,12 @@ export async function doUpload() {
   UP.busy = true; UP.msg = 'Starting…'; renderUpload();
   try {
     const r = await ingest({ rows: UP.rows, head: UP.head, file: UP.file, cat: upCat(), date: UP.date, usdRate: +UP.rate || null,
+      plans: UP.plans, plansFile: UP.plans ? UP.pfile : null,
       progress: m => { UP.msg = esc(m) + ' <span class="note">Keep this tab open.</span>'; renderUpload(); } });
     UP.busy = false;
-    UP.msg = `<b>Ready:</b> snapshot ${esc(UP.date)} is stored (${fmtInt(r.entry.units)} units, ${fmtInt(r.entry.projects)} projects).${esc(r.pricingNote)} <a class="lnk" onclick="location.reload()">Reload the dashboard</a> to see it.`;
-    Object.assign(UP, { file: null, ws: null, rows: null, head: null, checks: null, usd: 0 });
+    const mt = r.match, ms = mt ? ` Down payments: ${fmtInt(mt.exact || 0)} units matched exactly, ${fmtInt(mt.nearest || 0)} to the nearest plan length, ${fmtInt(mt.project || 0)} at project level, ${fmtInt(mt.none || 0)} without a plan.` : '';
+    UP.msg = `<b>Ready:</b> snapshot ${esc(UP.date)} is stored (${fmtInt(r.entry.units)} units, ${fmtInt(r.entry.projects)} projects).${esc(r.pricingNote)}${esc(ms)} <a class="lnk" onclick="location.reload()">Reload the dashboard</a> to see it.`;
+    Object.assign(UP, { file: null, ws: null, rows: null, head: null, checks: null, usd: 0, pfile: null, plans: null, pmsg: '' });
     renderUpload();
   } catch (e) { UP.busy = false; UP.msg = '<b>Not uploaded.</b> ' + esc(e.message); renderUpload(); }
 }
