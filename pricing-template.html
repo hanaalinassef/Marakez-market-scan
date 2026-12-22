@@ -713,7 +713,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
 /* ---- PowerPoint export: a 16:9 deck built in the browser, no library. Cover, then one slide per chart
    (charts of more than 12 projects are split over several slides), the unit type summary as real tables.
    Charts are pictures; titles, figures, filters and legends are text you can edit. ---- */
-const PMIME='application/vnd.openxmlformats-officedocument.presentationml.presentation',EMU=914400,PFONT='D-DIN',PFONTB='D-DIN',
+const PMIME='application/vnd.openxmlformats-officedocument.presentationml.presentation',EMU=914400,PFONT='DINOT',PFONTB='D-DIN',
  PC={nav:'001E61',org:'D9620C',ink:'14213D',mute:'6B7488',line:'DFE3EC',panel:'F6F7FA',pt:'000000'};
 const emu=v=>Math.round(v*EMU),cssv=k=>getComputedStyle(document.documentElement).getPropertyValue('--'+k).trim();
 /* any CSS colour to RRGGBB, blending transparency onto white; null when fully transparent */
@@ -743,7 +743,7 @@ let DDIN=null;async function ddinCss(){if(DDIN!=null)return DDIN;DDIN='';try{con
 async function chartPngs(svg,mx,cw,only,Hc,top){const fcss=window.MMS_NOPNG?'':await ddinCss();top=top||0;const PCW=cw||104,{L}=svgDims(svg),Hh=(Hc||svgDims(svg).Hh)-top,n=Math.max(1,Math.round((+svg.getAttribute('width')-L-10)/PCW)),cl=svg.cloneNode(true);cl.querySelectorAll('.hit,.dd').forEach(e=>e.remove());
  const xs=new XMLSerializer(),inner=[...cl.childNodes].map(c=>xs.serializeToString(c)).join('').replace(/var\(--([\w-]+)\)/g,(_,k)=>cssv(k)),ff="'D-DIN','DIN Alternate',Bahnschrift,Arial,sans-serif",out=[];
  for(const [i0,m] of (only?[only]:chunks(n,mx))){const tail=i0+m>=n?6:0,w=L+m*PCW+tail;
-  const src=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${Hh}" viewBox="0 0 ${w} ${Hh}" font-size="11" font-family="${ff}"><rect width="${w}" height="${Hh}" fill="#fff"/><svg x="0" y="0" width="${L}" height="${Hh}" viewBox="0 ${top} ${L} ${Hh}">${inner}</svg><svg x="${L}" y="0" width="${m*PCW+tail}" height="${Hh}" viewBox="${L+i0*PCW} ${top} ${m*PCW+tail} ${Hh}">${inner}</svg></svg>`;
+  const src=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${Hh}" viewBox="0 0 ${w} ${Hh}" font-size="11" font-family="${ff}"><style>text,tspan{font-family:'DINOT','DIN OT','D-DIN',Arial,sans-serif}[font-weight="700"],[font-weight="700"] tspan{font-family:'D-DIN',Arial,sans-serif}</style><rect width="${w}" height="${Hh}" fill="#fff"/><svg x="0" y="0" width="${L}" height="${Hh}" viewBox="0 ${top} ${L} ${Hh}">${inner}</svg><svg x="${L}" y="0" width="${m*PCW+tail}" height="${Hh}" viewBox="${L+i0*PCW} ${top} ${m*PCW+tail} ${Hh}">${inner}</svg></svg>`;
   out.push({w,h:Hh,svg:src,png:window.MMS_NOPNG?null:await svgPng(fcss?src.replace(/^(<svg[^>]*>)/,`$1<defs><style>${fcss}</style></defs>`):src,w,Hh,2.5)})}
  return out}
 /* an HTML table (with rowspan and colspan) as a PowerPoint table */
@@ -841,7 +841,7 @@ async function exportPpt(){flash('Building the PowerPoint…');prepExport('ppt')
 const ONS={a:'http://schemas.openxmlformats.org/drawingml/2006/main',p:'http://schemas.openxmlformats.org/presentationml/2006/main',r:'http://schemas.openxmlformats.org/officeDocument/2006/relationships'};
 const PXE=v=>(+v||0)/9525,u8b64=u=>{let t='';for(let i=0;i<u.length;i+=32768)t+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(t)};
 const kid=(e,n)=>e&&[...e.children].find(c=>c.localName==n),kids=(e,n)=>e?[...e.children].filter(c=>c.localName==n):[],dsc=(e,n)=>e&&e.getElementsByTagNameNS(ONS.a,n)[0];
-const FNT_R="'D-DIN','DIN Alternate',Bahnschrift,Barlow,Arial,sans-serif",FNT_B=FNT_R;
+const FNT_R="'DINOT','DIN OT','D-DIN','DIN Alternate',Bahnschrift,Barlow,Arial,sans-serif",FNT_B="'D-DIN','DIN Alternate',Bahnschrift,Barlow,Arial,sans-serif";
 function htmlParas(tx){return kids(tx,'p').map(p=>{const al={ctr:'center',r:'right'}[(kid(p,'pPr')||{getAttribute:()=>''}).getAttribute('algn')]||'left',runs=kids(p,'r');
   if(!runs.length){const e=kid(p,'endParaRPr'),sz=e?+e.getAttribute('sz')/100:12;return `<div style="height:${(sz*1.2*4/3).toFixed(2)}px"></div>`}
   return `<div style="text-align:${al};font-size:0;line-height:1.2">`+runs.map(r=>{const rp=kid(r,'rPr'),sz=+rp.getAttribute('sz')/100,b=rp.getAttribute('b')=='1',spc=rp.getAttribute('spc'),c=dsc(rp,'srgbClr'),lat=kid(rp,'latin'),t=kid(r,'t');
