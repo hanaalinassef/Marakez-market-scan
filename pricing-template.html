@@ -629,9 +629,9 @@ const PPER=12,PCW=104;
 /* splits n projects into even rows of at most 12 (13 gives 7 + 6, not 12 + 1) */
 function chunks(n,mx){const k=Math.max(1,Math.ceil(n/(mx||PPER))),per=Math.ceil(n/k),out=[];for(let i=0;i<n;i+=per)out.push([i,Math.min(per,n-i)]);return out.length?out:[[0,0]]}
 function prepExport(mode){PPKEEP={view:{...S.view},theme:document.documentElement.dataset.theme};S.view={c1:'chart',c2:'chart',cp:'chart',c3:'chart',c4:'chart'};document.documentElement.dataset.theme='light';window.MMS_CW=mode?{}:null;render()}
-/* charts in the exports: up to 15 projects a slide, split evenly; the chart keeps the full size of the slide and its project columns
+/* charts in the exports: up to 10 projects a slide, split evenly; the chart keeps the full size of the slide and its project columns
    squeeze or stretch to fill it. r is the width-to-height ratio of the chart area. Returns [i0, m, column width] per slide. */
-const XPER=15;
+const XPER=10;
 function slideCols(id,n,Hh,L,r){return chunks(n,XPER).map(([i0,m])=>[i0,m,Math.max(30,(r*Hh-L)/m)])}
 function setCols(id,cw){if(Math.abs(CWX(id)-cw)>0.01){window.MMS_CW[id]=cw;render()}const c=document.getElementById(id);return {card:c,svg:c&&c.querySelector('.sc svg')}}
 function reportMeta(){const st=n=>{const [k,d]=S.sort[n];if(n=='cp')return {'y:1':'longest plan','y:-1':'shortest plan','dp:1':'highest DP','dp:-1':'lowest DP'}[k+':'+d]||'';return (k=='bua'?'':k=='nom'?'Nominal, ':'NPV, ')+(d==1?'high to low':'low to high')};
