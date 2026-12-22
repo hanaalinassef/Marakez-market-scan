@@ -756,7 +756,7 @@ function sectionSlide(s,u){s.pic(0,0,SW,SH,b64u8(MZ_SEC_BG),'Background');
  const ks=u.kp?[...u.kp.children]:[],pick=re=>ks.find(d=>re.test((d.querySelector('span')||{}).textContent||'')),bx=[[pick(/nominal/i),PC.nav,'000000'],[pick(/npv/i),PC.org,PC.org],[pick(/payment plan/i),PC.nav,'000000']].filter(x=>x[0]);
  const n=bx.length,bw=3.3,gap=0.3,x0=(SW-(n*bw+(n-1)*gap))/2,y=5.25,h=1.05;
  bx.forEach(([d,ac,vc],i)=>{const b=d.querySelector('b'),v=b.textContent.replace(/\s+/g,' ').trim(),l=d.querySelector('span').textContent.trim(),x=x0+i*(bw+gap);
-  s.text(x,y,bw,h,ppara(vruns(v,24,vc))+ppara(prun(l,{sz:11,c:PC.mute})),{fill:'FFFFFF',anchor:'ctr',ins:228600,name:'Figure'});pbox(s,x,y,0.07,h,ac,'Accent')})}
+  s.text(x,y,bw,h,ppara(vruns(v,24,vc))+ppara(prun(l,{sz:11,c:PC.mute})),{anchor:'ctr',ins:228600,name:'Figure'});pbox(s,x,y,0.07,h,ac,'Accent')})}
 /* the unit type summary table as a model: types, then per project [developer, project, [nominal, NPV] per type]; plan columns left out */
 function utModel(tb){const R=[...tb.rows],types=[...R[0].cells].slice(2).map(c=>c.textContent.trim()),T=types.length,tx=c=>c?c.textContent.replace(/\s+/g,' ').trim():'';
  const row=r=>{const c=[...r.cells];return {dev:tx(c[1]),proj:tx(c[0]),v:types.map((_,k)=>[tx(c[2+3*k]),tx(c[3+3*k])])}};
