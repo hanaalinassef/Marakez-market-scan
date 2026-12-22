@@ -762,8 +762,9 @@ function ptableMz(sl,md,rows,last,x,y,W){const T=md.types.length,nc=2+2*T,sz=nc>
  out.push(tr([cell('DEVELOPER',{rs:2,f:H,c:'FFFFFF',b:1,sp:60}),cell('PROJECT',{rs:2,f:H,c:'FFFFFF',b:1,sp:60}),...md.types.flatMap(t=>[cell(t.toUpperCase(),{gs:2,f:H,c:'FFFFFF',b:1,sp:60}),cell('',{h:1})])]));
  out.push(tr([cell('',{v:1}),cell('',{v:1}),...md.types.flatMap(()=>[cell('Nominal',{f:SUB,c:PC.nav,b:1}),cell('NPV',{f:SUB,c:PC.org,b:1})])]));
  rows.forEach((r,i)=>{const f=i%2?'F7F8FB':'FFFFFF',e=v=>v==='–'||v==='';out.push(tr([cell(r.dev,{f}),cell(r.proj,{f,b:1,c:PC.nav}),...r.v.flatMap(([n,p])=>[cell(n,{f,b:!e(n),c:e(n)?PC.mute:PC.nav}),cell(p,{f,b:!e(p),c:e(p)?PC.mute:PC.org})])]))});
- if(last){out.push(tr([cell('Overall average',{gs:2,f:SUB,b:1,c:PC.nav}),cell('',{h:1}),...md.avg.v.flatMap(([n,p])=>[cell(n,{f:SUB,b:1,c:PC.nav}),cell(p,{f:SUB,b:1,c:PC.org})])]));
+ if(last){out.push(tr([cell('Overall Average',{gs:2,f:SUB,b:1,c:PC.nav}),cell('',{h:1}),...md.avg.v.flatMap(([n,p])=>[cell(n,{f:SUB,b:1,c:PC.nav}),cell(p,{f:SUB,b:1,c:PC.org})])]));
   out.push(tr([cell('Units',{gs:2,c:PC.mute}),cell('',{h:1}),...md.units.flatMap(u=>[cell(u,{gs:2,c:PC.mute}),cell('',{h:1})])]))}
+ y=y+Math.max(0,((SH-1.05)-y-rh*out.length)/2);
  sl.sh.push(`<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${sl.nid()}" name="Table"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="${emu(x)}" y="${emu(y)}"/><a:ext cx="${emu(W)}" cy="${emu(rh*out.length)}"/></p:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl><a:tblPr firstRow="1" bandRow="1"/><a:tblGrid>${widths.map(w=>`<a:gridCol w="${emu(w)}"/>`).join('')}</a:tblGrid>${out.join('')}</a:tbl></a:graphicData></a:graphic></p:graphicFrame>`)}
 
 function pkv(sl,rows,x,y,widths,sz){const ln=s=>`<a:${s} w="6350"><a:solidFill><a:srgbClr val="E6E9F1"/></a:solidFill></a:${s}>`,rh=0.08+sz/72*1.5;
