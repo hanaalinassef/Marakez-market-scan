@@ -93,7 +93,6 @@ export function renderUpload() {
     ${planCover()}
    </div>
    ${UP.plans && !UP.file && bankSheets().length ? `<div class="ups upa">
-    <span class="h2s"></span>
     <label class="note">Data sheet <select id="upPSheet" class="inp">${bankSheets().map((x, i) => `<option value="${i}"${i === pSheet() ? ' selected' : ''}>${esc(x.file)} · ${esc(CATL[x.cat] || x.cat)} · ${esc(x.date)}${x.plans ? ' · has plans' : ''}</option>`).join('')}</select></label>
     <button class="btn sm" id="upPApply"${UP.busy ? ' disabled' : ''}>${UP.busy ? 'Applying…' : 'Apply plans'}</button>
     <span class="note" style="flex-basis:100%">No raw sheet chosen: the plans are applied to the data sheet picked here, which is re-built from the bank.</span>
