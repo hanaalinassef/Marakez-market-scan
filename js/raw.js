@@ -52,7 +52,7 @@ export function loadSheetJS() {
   if (window.XLSX) return Promise.resolve();
   return new Promise((ok, no) => { const sc = h('script', { src: 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js' }); sc.onload = ok; sc.onerror = () => no(new Error('Could not load the Excel reader')); document.head.append(sc); });
 }
-export const CATL = { residential: 'Residential', commercial: 'Commercial', both: 'Residential + Commercial', plans: 'Payment plans' };
+export const CATL = { residential: 'Residential', commercial: 'Commercial', both: 'Residential + Commercial', plans: 'Plans' };
 export function renderBank() {
   const el = $('#rawBank'); if (!el) return;
   if (!$('#upStrip', el)) el.innerHTML = `<div class="card upstrip" id="upStrip"></div><div class="card" id="bankCard" style="margin-bottom:18px"></div>`;
