@@ -77,7 +77,7 @@ export function renderUpload() {
   const c = UP.checks, cat = upCat(), needRate = UP.usd > 0;
   const clash = UP.date && cat && S.index.find(s => s.date === UP.date && (s.sources || [{ cat: s.cat || 'residential' }]).some(x => x.cat === cat || x.cat === 'both' || cat === 'both'));
   el.innerHTML = `<div class="ups">
-    <h2>ADD A NEW RAW SHEET</h2>
+    <h2>ADD A NEW RAW DATA SHEET</h2>
     <label class="btn ghost sm" style="cursor:pointer">Choose file<input type="file" id="upFile" accept=".xlsx,.xls,.csv" hidden></label>
     <span class="note upf">${UP.file ? `${esc(UP.file.name)} · ${mb(UP.file.size)}` : 'Nawy Radar export, .xlsx or .csv'}</span>
     <span class="upc"><label><input type="checkbox" id="upRes" ${UP.res ? 'checked' : ''}> Residential</label><label><input type="checkbox" id="upCom" ${UP.com ? 'checked' : ''}> Commercial</label></span>
