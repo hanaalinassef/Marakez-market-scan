@@ -242,6 +242,7 @@ const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, 
 /* ---------- storage ----------
    Data files are never overwritten: each upload writes new paths (stamped), so no cache can serve an old copy.
    The catalog (index, pricing page list, trends pointer) lives in Postgres and is switched last. */
+export async function readBlob(path) { const { data, error } = await sb.storage.from(BUCKET).download(path); if (error) throw new Error(path + ': ' + error.message); return data; }
 async function readJSON(path) { return JSON.parse(await readText(path)); }
 async function readText(path) { const { data, error } = await sb.storage.from(BUCKET).download(path); if (error) throw new Error(path + ': ' + error.message); return data.text(); }
 async function write(path, body, type) {
@@ -255,7 +256,8 @@ async function removeOld(paths) { // best effort: superseded files nobody points
 const stamp = () => new Date().toISOString().replace(/\D/g, '').slice(0, 14);
 
 /* ---------- the whole run ---------- */
-export async function ingest({ rows, head, file, cat, date, usdRate, plansFile = null, plans = null, progress = () => {} }) {
+// reuseRaw: the bank path of a raw sheet already stored (re-building a snapshot with a payment plans sheet), so it is not saved again
+export async function ingest({ rows, head, file, cat, date, usdRate, plansFile = null, plans = null, reuseRaw = null, progress = () => {} }) {
   progress('Reading the units…');
   const match = {}, units = parseUnits(rows, head, { cat, usdRate, plans, stats: match });
   if (!units.length) throw new Error(`No ${cat === 'both' ? '' : cat + ' '}units with a project name and a price were found.`);
@@ -274,9 +276,12 @@ export async function ingest({ rows, head, file, cat, date, usdRate, plansFile =
   }
   const all = [...keep, ...units];
 
-  progress('Saving the raw sheet to the bank…');
-  const rawPath = `raw/${date}_${cat}_${ts}_${file.name.replace(/[^\w.\-() ]+/g, '_')}`;
-  await write(rawPath, file, file.type || 'application/octet-stream');
+  let rawPath = reuseRaw;
+  if (!rawPath) {
+    progress('Saving the raw sheet to the bank…');
+    rawPath = `raw/${date}_${cat}_${ts}_${file.name.replace(/[^\w.\-() ]+/g, '_')}`;
+    await write(rawPath, file, file.type || 'application/octet-stream');
+  }
   let plansEntry = entry0 && entry0.plans || null;
   if (plans && plansFile) {
     progress('Saving the payment plans sheet to the bank…');

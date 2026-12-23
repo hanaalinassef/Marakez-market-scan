@@ -3,7 +3,7 @@ import { renderTab } from './main.js';
 import { S, fxNote, getJSON, isCom, loadSnapshot, npvFactor } from './state.js';
 import { $, COMMERCIAL, esc, fmtInt, h } from './util.js';
 import { Auth } from './auth.js';
-import { ingest, isPlansHead, parsePlans } from './ingest.js';
+import { ingest, isPlansHead, parsePlans, readBlob } from './ingest.js';
 import { sb } from './supabase.js';
 import { BUCKET } from './bundle.js';
 
@@ -47,7 +47,7 @@ export const REQ = [ // column checks for a new raw sheet: [label, accepted name
 ];
 export const mb = b => (b / 1048576).toFixed(b < 1048576 ? 2 : 1) + ' MB';
 export const UP = { res: true, com: false, file: null, ws: null, rows: null, head: null, usd: 0, rate: '', date: '', checks: null, busy: false, msg: '',
-  pfile: null, plans: null, pmsg: '' }; // optional payment plans sheet
+  pfile: null, plans: null, pmsg: '', pdate: '' }; // optional payment plans sheet; pdate: snapshot to apply it to on its own
 export function loadSheetJS() {
   if (window.XLSX) return Promise.resolve();
   return new Promise((ok, no) => { const sc = h('script', { src: 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js' }); sc.onload = ok; sc.onerror = () => no(new Error('Could not load the Excel reader')); document.head.append(sc); });
@@ -92,6 +92,11 @@ export function renderUpload() {
     ${UP.pfile ? '<a class="lnk" id="upPlansX">Remove</a>' : ''}
     ${planCover()}
    </div>
+   ${UP.plans && !UP.file && S.index.length ? `<div class="ups" style="margin-top:6px">
+    <span class="note">No raw sheet chosen: apply the plans to a snapshot already in the bank. It is re-built from its stored raw sheet.</span>
+    <label class="note">Snapshot <select id="upPDate">${S.index.map(x => `<option value="${esc(x.date)}"${x.date === (UP.pdate || S.index[0].date) ? ' selected' : ''}>${esc(x.date)} · ${esc(CATL[x.cat] || x.cat || '')}${x.plans ? ' · has plans' : ''}</option>`).join('')}</select></label>
+    <button class="btn" id="upPApply"${UP.busy ? ' disabled' : ''}>Apply plans</button>
+   </div>` : ''}
    ${UP.pmsg ? `<p class="note" style="margin:4px 0 0">${UP.pmsg}</p>` : ''}
    ${c ? `<div class="upk"><span><b>${fmtInt(c.rows)}</b> units · <b>${fmtInt(c.projects)}</b> projects · <b>${fmtInt(c.developers)}</b> developers · <b>${c.districts}</b> districts</span>${c.cols.map(([l, ok, why, req]) => (!ok && UP.plans && /down payment|installment/i.test(l) ? [l + ' (plans sheet)', true, why, req] : [l, ok, why, req])).map(([l, ok, why, req]) => `<span class="ck ${ok ? 'ok' : req ? 'bad' : 'warn'}" title="${ok ? 'found' : (req ? 'missing: needed for ' : 'missing: affects ') + esc(why)}">${ok ? '✓' : req ? '✗' : '!'} ${l}</span>`).join('')}</div>` : ''}
    ${clash ? `<p class="note" style="color:var(--org);margin:6px 0 0">The bank already has a ${CATL[cat].toLowerCase()} sheet for ${esc(UP.date)}. Uploading replaces it.</p>` : ''}
@@ -99,6 +104,7 @@ export function renderUpload() {
    ${UP.msg ? `<div class="summary" style="margin:8px 0 0;padding:8px 12px">${UP.msg}</div>` : ''}`;
   $('#upFile', el).onchange = e => checkFile(e.target.files[0]);
   $('#upPlans', el).onchange = e => checkPlans(e.target.files[0]);
+  if ($('#upPDate', el)) { UP.pdate = $('#upPDate', el).value; $('#upPDate', el).onchange = e => { UP.pdate = e.target.value; }; $('#upPApply', el).onclick = applyPlans; }
   if ($('#upPlansX', el)) $('#upPlansX', el).onclick = () => { Object.assign(UP, { pfile: null, plans: null, pmsg: '' }); renderUpload(); };
   $('#upDate', el).onchange = e => { UP.date = e.target.value; renderUpload(); };
   $('#upRes', el).onchange = e => { UP.res = e.target.checked; renderUpload(); };
@@ -134,15 +140,49 @@ export async function checkPlans(f, wb) {
   } catch (e) { Object.assign(UP, { pfile: null, plans: null, pmsg: '<b>Could not use the payment plans file.</b> ' + esc(e.message) }); }
   renderUpload();
 }
+// the units sheet of a workbook: the first with a project name and a total price column
+function unitsSheet(wb) {
+  for (const n of wb.SheetNames) { const ws = wb.Sheets[n], head = headOf(ws);
+    if (head.includes('Project Name') && (head.includes('Min Total Unit Price') || head.includes('Standard Total Price'))) return { n, ws, head }; }
+  return null;
+}
+// after an upload: reload the dashboard so it shows the new data, and show the result message again once it has reloaded
+const MSGK = 'mms-upload-msg';
+function reloadWith(msg) { UP.msg = msg + ' <span class="note">Refreshing…</span>'; renderUpload(); try { sessionStorage.setItem(MSGK, msg); } catch (e) {} setTimeout(() => location.reload(), 600); }
+try { const m = sessionStorage.getItem(MSGK); if (m) { UP.msg = m; sessionStorage.removeItem(MSGK); } } catch (e) {}
+// a payment plans sheet on its own: re-build a stored snapshot from its raw sheet(s) in the bank with the plans
+export async function applyPlans() {
+  const e = S.index.find(x => x.date === UP.pdate); if (!e || !UP.plans) return;
+  const srcs = e.sources || [{ file: e.source, raw: e.raw, cat: e.cat || 'residential' }];
+  UP.busy = true; UP.msg = 'Starting…'; renderUpload();
+  const tot = {}; let note = '';
+  try {
+    for (const [i, src] of srcs.entries()) {
+      const say = m => { UP.msg = esc(`${srcs.length > 1 ? `${CATL[src.cat] || src.cat} sheet: ` : ''}${m}`) + ' <span class="note">Keep this tab open.</span>'; renderUpload(); };
+      say('Reading ' + src.file + ' from the bank…'); await loadSheetJS();
+      if (!src.raw) throw new Error('The ' + e.date + ' snapshot has no raw sheet in the bank to re-build from.');
+      const wb = XLSX.read(await (await readBlob(src.raw)).arrayBuffer(), { type: 'array', cellDates: true }), pick = unitsSheet(wb);
+      if (!pick) throw new Error(src.file + ' has no units sheet.');
+      const rows = XLSX.utils.sheet_to_json(pick.ws, { defval: '' });
+      const r = await ingest({ rows, head: pick.head, file: { name: src.file }, cat: src.cat, date: e.date, usdRate: e.fx && e.fx.USD || null,
+        plans: UP.plans, plansFile: i === 0 ? UP.pfile : null, reuseRaw: src.raw, progress: say });
+      for (const k in r.match || {}) tot[k] = (tot[k] || 0) + r.match[k];
+      note = r.pricingNote || note;
+    }
+    UP.busy = false;
+    UP.msg = `<b>Ready:</b> the payment plans are applied to the ${esc(e.date)} snapshot.${esc(note)} Down payments: ${fmtInt(tot.exact || 0)} units matched exactly, ${fmtInt(tot.nearest || 0)} to the nearest plan length, ${fmtInt(tot.project || 0)} at project level, ${fmtInt(tot.none || 0)} without a plan.`;
+    Object.assign(UP, { pfile: null, plans: null, pmsg: '', pdate: '' });
+    return reloadWith(UP.msg);
+  } catch (err) { UP.busy = false; UP.msg = '<b>Not applied.</b> ' + esc(err.message); }
+  renderUpload();
+}
 export async function checkFile(f) {
   if (!f) return;
   Object.assign(UP, { file: f, ws: null, rows: null, head: null, usd: 0, checks: null, msg: 'Reading the sheet…' }); renderUpload();
   try {
     await loadSheetJS();
     const wb = XLSX.read(await f.arrayBuffer(), { type: 'array', cellDates: true });
-    let pick = null;
-    for (const n of wb.SheetNames) { const ws = wb.Sheets[n], head = (XLSX.utils.sheet_to_json(ws, { header: 1, range: 0 })[0] || []).map(x => String(x).trim());
-      if (head.includes('Project Name') && (head.includes('Min Total Unit Price') || head.includes('Standard Total Price'))) { pick = { n, ws, head }; break; } }
+    const pick = unitsSheet(wb);
     if (!pick) throw new Error('No sheet in this file has a “Project Name” column and a total price column (Min Total Unit Price or Standard Total Price).');
     const data = XLSX.utils.sheet_to_json(pick.ws, { defval: '' }), col = names => names.find(n => pick.head.includes(n));
     const uniq = k => k ? new Set(data.map(r => String(r[k]).trim()).filter(Boolean)).size : 0;
@@ -169,8 +209,8 @@ export async function doUpload() {
       progress: m => { UP.msg = esc(m) + ' <span class="note">Keep this tab open.</span>'; renderUpload(); } });
     UP.busy = false;
     const mt = r.match, ms = mt ? ` Down payments: ${fmtInt(mt.exact || 0)} units matched exactly, ${fmtInt(mt.nearest || 0)} to the nearest plan length, ${fmtInt(mt.project || 0)} at project level, ${fmtInt(mt.none || 0)} without a plan.` : '';
-    UP.msg = `<b>Ready:</b> snapshot ${esc(UP.date)} is stored (${fmtInt(r.entry.units)} units, ${fmtInt(r.entry.projects)} projects).${esc(r.pricingNote)}${esc(ms)} <a class="lnk" onclick="location.reload()">Reload the dashboard</a> to see it.`;
+    UP.msg = `<b>Ready:</b> snapshot ${esc(UP.date)} is stored (${fmtInt(r.entry.units)} units, ${fmtInt(r.entry.projects)} projects).${esc(r.pricingNote)}${esc(ms)}`;
     Object.assign(UP, { file: null, ws: null, rows: null, head: null, checks: null, usd: 0, pfile: null, plans: null, pmsg: '' });
-    renderUpload();
+    reloadWith(UP.msg);
   } catch (e) { UP.busy = false; UP.msg = '<b>Not uploaded.</b> ' + esc(e.message); renderUpload(); }
 }
